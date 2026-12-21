@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  Users,
+  UserRoundCheck,
+  Send,
+  FolderOpen,
+  Share2,
   Archive,
   ArchiveRestore,
   ArrowDown,
@@ -43,6 +48,8 @@ import {
   type Note,
 } from "./model";
 import "./style.css";
+import Team from "./Team";
+import { teamPages, type TeamPage } from "./teamModel";
 
 const colors: Note["color"][] = [
   "paper",
@@ -190,6 +197,22 @@ function Art() {
 }
 
 export default function App(p: Props) {
+  const [area, setArea] = useState<TeamPage>();
+  const [selected, select] = useState("");
+  function canLeave() {
+    return (
+      !document.querySelector(".team [data-unsaved=true]") ||
+      confirm("Discard unsaved shared edits?")
+    );
+  }
+  function navigate(next: TeamPage, id = "") {
+    if (!canLeave()) return;
+    setArea(next);
+    select(id);
+    query("");
+    menu(false);
+    close();
+  }
   const { data, change } = p;
   const { notes, labels } = data;
   const [page, setPage] = useState<Page>("Notes"),
@@ -225,6 +248,9 @@ export default function App(p: Props) {
     }
   }, [notice]);
   function go(target: Page, chosen: string[] = []) {
+    if (!canLeave()) return;
+    setArea(undefined);
+    select("");
     setPage(target);
     setTags(chosen);
     setPalette([]);
@@ -263,7 +289,7 @@ export default function App(p: Props) {
         p.retry();
         return;
       }
-      if (note || panel || p.conflict) return;
+      if (note || panel || p.conflict || area) return;
       if ((e.ctrlKey || e.metaKey) && e.key === "k") {
         e.preventDefault();
         finder.current?.focus();
@@ -578,6 +604,27 @@ export default function App(p: Props) {
       )
     );
   }
+  function share(n: Note) {
+    return (
+      p.team &&
+      !n.trashed &&
+      icon("Share a copy", <Share2 />, async () => {
+        if (
+          !confirm(
+            "Create a separate shared copy of the title, text and checklist? Your private original stays independent.",
+          )
+        )
+          return;
+        try {
+          navigate("Shared notes", await p.team!.create(n));
+        } catch {
+          tell({
+            msg: "Could not share. Check your connection and retry.",
+          });
+        }
+      })
+    );
+  }
   function card(n: Note) {
     return (
       <article key={n.id} data-color={n.color} onClick={() => edit(n.id)}>
@@ -599,6 +646,7 @@ export default function App(p: Props) {
         </div>
         <footer className="row">
           <small className="grow">{date(n.updated)}</small>
+          {share(n)}
           {actions(n)}
         </footer>
       </article>
@@ -707,6 +755,7 @@ export default function App(p: Props) {
                 )}
               </>
             )}
+            {share(n)}
             {actions(n)}
           </div>
           {tool === "color" && (
@@ -787,7 +836,7 @@ export default function App(p: Props) {
             return (
               <button
                 key={name}
-                className={page === name && !narrowed ? "active" : ""}
+                className={!area && page === name && !narrowed ? "active" : ""}
                 onClick={() => go(name)}
               >
                 <Icon />
@@ -795,6 +844,23 @@ export default function App(p: Props) {
               </button>
             );
           })}
+          {p.connected &&
+            teamPages.map((name, i) => {
+              const Icon = [FolderOpen, Users, UserRoundCheck, Send, Share2][i];
+              return (
+                <button
+                  key={name}
+                  className={area === name ? "active" : ""}
+                  onClick={() => navigate(name)}
+                >
+                  <Icon />
+                  {name}
+                  {name === "Shared notes" && !!p.team?.invites.length && (
+                    <strong>{p.team.invites.length}</strong>
+                  )}
+                </button>
+              );
+            })}
           <div className="row labelhead">
             <button
               aria-label="Labels"
@@ -856,6 +922,23 @@ export default function App(p: Props) {
             {p.connected ? <Cloud /> : <CloudOff />}
             <span>{p.status}</span>
           </button>
+          {p.team && (
+            <button
+              className="who"
+              aria-label={"Signed in as " + p.team.me.name}
+              onClick={() => open("Settings")}
+            >
+              {p.team.me.photo ? (
+                <img
+                  referrerPolicy="no-referrer"
+                  alt=""
+                  src={p.team.me.photo}
+                />
+              ) : (
+                p.team.me.name.slice(0, 1)
+              )}
+            </button>
+          )}
           {!p.connected && (
             <button
               className="connect"
@@ -867,121 +950,140 @@ export default function App(p: Props) {
           )}
         </header>
         <div className="workspace">
-          <div className="row wrap">
-            <h1 className="grow">
-              {term ? "Search results" : page === "Notes" ? "All notes" : page}
-            </h1>
-            <div className="row buttons">
-              <button
-                className="outline"
-                onClick={() => create(true)}
-                aria-label="New checklist"
-                title="New checklist"
-              >
-                <SquareCheck />
-                <span>Checklist</span>
-              </button>
-              <button className="primary" onClick={() => create()}>
-                <Plus />
-                New note
-              </button>
-            </div>
-          </div>
-          <div className="row bar">
-            <button
-              className={filters || narrowed ? "active" : ""}
-              onClick={() => filter(!filters)}
-            >
-              <SlidersHorizontal />
-              Filter
-            </button>
-            {!["Recent", "Reminders"].includes(page) && (
-              <select
-                aria-label="Sort notes"
-                value={sort}
-                onChange={(e) => order(e.target.value as typeof sort)}
-              >
-                <option value="updated">Last modified</option>
-                <option value="created">Date created</option>
-              </select>
-            )}
-            <div className="grow" />
-            <div className="row switch">
-              {icon("Grid view", <Grid2X2 />, () => layout(false), !list)}
-              {icon("List view", <List />, () => layout(true), list)}
-            </div>
-          </div>
-          {filters && (
-            <div className="tools">
-              <div className="row wrap">
-                {swatches(palette, (c) => setPalette(toggle(palette, c)))}
-              </div>
-              <div className="row wrap">
-                {labels.map((t) => (
-                  <button
-                    key={t}
-                    aria-pressed={tags.includes(t)}
-                    onClick={() => setTags(toggle(tags, t))}
-                  >
-                    <Tag />
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          {narrowed && (
-            <div className="row wrap tools">
-              {shown.length} results {tags.concat(palette).join(" · ")}{" "}
-              <button onClick={() => go(page)}>
-                Clear all <X />
-              </button>
-            </div>
-          )}
-          {!shown.length && (
-            <div className="empty">
-              <Art />
-              <h2>
-                {narrowed
-                  ? "No matching notes"
-                  : page === "Notes"
-                    ? "Your first note starts here"
-                    : page === "Trash"
-                      ? "Trash is empty"
-                      : "No " +
-                        page.toLowerCase() +
-                        (page === "Reminders" ? "" : " notes")}
-              </h2>
-              <p>
-                {narrowed
-                  ? "Try a different search or clear your filters."
-                  : page === "Notes"
-                    ? "Capture an idea, make a list, or jot down a reminder."
-                    : page === "Reminders"
-                      ? "Set a reminder in a note to see it here."
-                      : ""}
-              </p>
-              {page === "Notes" && !narrowed && (
-                <button className="primary" onClick={() => create()}>
-                  <PenLine />
-                  Create a note
-                </button>
-              )}
-            </div>
-          )}
-          {split ? (
+          {area && p.connected ? (
+            p.team ? (
+              <Team
+                team={{ ...p.team, selected }}
+                page={area}
+                search={q}
+                select={select}
+              />
+            ) : (
+              <p role="status">Connecting to shared notes…</p>
+            )
+          ) : (
             <>
-              {section(
-                shown.filter((n) => n.pinned),
-                "Pinned",
+              <div className="row wrap">
+                <h1 className="grow">
+                  {term
+                    ? "Search results"
+                    : page === "Notes"
+                      ? "All notes"
+                      : page}
+                </h1>
+                <div className="row buttons">
+                  <button
+                    className="outline"
+                    onClick={() => create(true)}
+                    aria-label="New checklist"
+                    title="New checklist"
+                  >
+                    <SquareCheck />
+                    <span>Checklist</span>
+                  </button>
+                  <button className="primary" onClick={() => create()}>
+                    <Plus />
+                    New note
+                  </button>
+                </div>
+              </div>
+              <div className="row bar">
+                <button
+                  className={filters || narrowed ? "active" : ""}
+                  onClick={() => filter(!filters)}
+                >
+                  <SlidersHorizontal />
+                  Filter
+                </button>
+                {!["Recent", "Reminders"].includes(page) && (
+                  <select
+                    aria-label="Sort notes"
+                    value={sort}
+                    onChange={(e) => order(e.target.value as typeof sort)}
+                  >
+                    <option value="updated">Last modified</option>
+                    <option value="created">Date created</option>
+                  </select>
+                )}
+                <div className="grow" />
+                <div className="row switch">
+                  {icon("Grid view", <Grid2X2 />, () => layout(false), !list)}
+                  {icon("List view", <List />, () => layout(true), list)}
+                </div>
+              </div>
+              {filters && (
+                <div className="tools">
+                  <div className="row wrap">
+                    {swatches(palette, (c) => setPalette(toggle(palette, c)))}
+                  </div>
+                  <div className="row wrap">
+                    {labels.map((t) => (
+                      <button
+                        key={t}
+                        aria-pressed={tags.includes(t)}
+                        onClick={() => setTags(toggle(tags, t))}
+                      >
+                        <Tag />
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               )}
-              {section(
-                shown.filter((n) => !n.pinned),
-                "Other notes",
+              {narrowed && (
+                <div className="row wrap tools">
+                  {shown.length} results {tags.concat(palette).join(" · ")}{" "}
+                  <button onClick={() => go(page)}>
+                    Clear all <X />
+                  </button>
+                </div>
+              )}
+              {!shown.length && (
+                <div className="empty">
+                  <Art />
+                  <h2>
+                    {narrowed
+                      ? "No matching notes"
+                      : page === "Notes"
+                        ? "Your first note starts here"
+                        : page === "Trash"
+                          ? "Trash is empty"
+                          : "No " +
+                            page.toLowerCase() +
+                            (page === "Reminders" ? "" : " notes")}
+                  </h2>
+                  <p>
+                    {narrowed
+                      ? "Try a different search or clear your filters."
+                      : page === "Notes"
+                        ? "Capture an idea, make a list, or jot down a reminder."
+                        : page === "Reminders"
+                          ? "Set a reminder in a note to see it here."
+                          : ""}
+                  </p>
+                  {page === "Notes" && !narrowed && (
+                    <button className="primary" onClick={() => create()}>
+                      <PenLine />
+                      Create a note
+                    </button>
+                  )}
+                </div>
+              )}
+              {split ? (
+                <>
+                  {section(
+                    shown.filter((n) => n.pinned),
+                    "Pinned",
+                  )}
+                  {section(
+                    shown.filter((n) => !n.pinned),
+                    "Other notes",
+                  )}
+                </>
+              ) : (
+                section(shown)
               )}
             </>
-          ) : (
-            section(shown)
           )}
         </div>
       </main>
@@ -1031,6 +1133,11 @@ export default function App(p: Props) {
               </>
             ) : (
               <>
+                {p.team && (
+                  <p>
+                    {p.team.me.name} · {p.team.me.email}
+                  </p>
+                )}
                 <p role="status">{p.status}</p>
                 <div className="row wrap">
                   <button

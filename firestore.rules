@@ -34,5 +34,124 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['labels'])
         && labels(request.resource.data.labels);
     }
+
+    function boardId(board) {
+      return board.matches('[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}');
+    }
+    function boardPath(board) {
+      return /databases/$(database)/documents/folioBoards/$(board);
+    }
+    function seatPath(board, uid) {
+      return /databases/$(database)/documents/folioSeats/$(board + '_' + uid);
+    }
+    function member(board) {
+      return request.auth != null && exists(seatPath(board, request.auth.uid));
+    }
+    function manages(board) {
+      return request.auth != null && owner(get(boardPath(board)).data.owner);
+    }
+    function activeMember(board) {
+      return member(board) && !get(boardPath(board)).data.deleted;
+    }
+    function canEdit(board) {
+      return request.auth != null && !getAfter(boardPath(board)).data.deleted
+        && getAfter(seatPath(board, request.auth.uid)).data.role in ['owner','editor'];
+    }
+    function verified(email) {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified && request.auth.token.email.lower() == email;
+    }
+    function bounded(value, limit) {
+      return value is string && value.size() <= limit;
+    }
+    function calendarDate(value) {
+      return value.matches('[0-9]{4}-((0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01])|(0[469]|11)-(0[1-9]|[12][0-9]|30)|02-(0[1-9]|1[0-9]|2[0-8]))')
+        || value.matches('([0-9]{2}(0[48]|[2468][048]|[13579][26])|([02468][048]|[13579][26])00)-02-29');
+    }
+    function attributed(d) {
+      return owner(d.actor) && utc(d.at) && calendarDate(d.at.split('T')[0])
+        && d.at.matches('.*T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,9})?Z');
+    }
+
+    match /folioBoards/{board} {
+      function validBoard(d) {
+        return d.keys().hasOnly(['owner','title','content','at','actor','deleted'])
+          && attributed(d) && bounded(d.title,500) && bounded(d.content,45000)
+          && d.deleted is bool;
+      }
+      allow get: if member(board);
+      allow create: if boardId(board)
+        && validBoard(request.resource.data) && owner(request.resource.data.owner)
+        && !request.resource.data.deleted
+        && getAfter(seatPath(board,request.auth.uid)).data.role == 'owner';
+      allow update: if !resource.data.deleted && validBoard(request.resource.data)
+        && request.resource.data.owner == resource.data.owner
+        && (owner(resource.data.owner) || (!request.resource.data.deleted && canEdit(board)));
+
+      match /tasks/{id} {
+        function validTask(d, old) {
+          return d.keys().hasOnly(['text','assignee','assignedBy','completedBy','due','done','at','actor'])
+            && attributed(d) && bounded(d.text,2000)
+            && (d.due == '' || calendarDate(d.due))
+            && d.done is bool
+            && d.completedBy == (!d.done ? '' : old.done ? old.completedBy : request.auth.uid)
+            && (d.assignee == '' ? d.assignedBy == '' :
+              bounded(d.assignee,128) && d.assignee.matches('[^/]+')
+              && existsAfter(seatPath(board,d.assignee))
+              && d.assignedBy == (d.assignee == old.assignee ? old.assignedBy : request.auth.uid));
+        }
+        allow read: if activeMember(board);
+        allow create: if canEdit(board) && validTask(request.resource.data, {'assignee':'','done':false});
+        allow update: if canEdit(board) && validTask(request.resource.data, resource.data);
+        allow delete: if canEdit(board);
+      }
+
+      match /history/{id} {
+        function validEvent(d) {
+          return d.keys().hasOnly(['actor','name','action','at']) && attributed(d)
+            && bounded(d.name,500) && bounded(d.action,500);
+        }
+        allow read: if activeMember(board);
+        allow create: if validEvent(request.resource.data)
+          && existsAfter(seatPath(board,request.auth.uid))
+          && (getAfter(seatPath(board,request.auth.uid)).data.role != 'viewer'
+            || (!member(board) && request.resource.data.action == 'Joined'))
+          && (!getAfter(boardPath(board)).data.deleted
+            || (manages(board) && !get(boardPath(board)).data.deleted));
+      }
+    }
+
+    match /folioSeats/{id} {
+      function redeemed(d) {
+        let path = /databases/$(database)/documents/folioInvites/$(d.invite);
+        let invitation = get(path).data;
+        return invitation.email == d.email && invitation.board == d.board
+          && invitation.role == d.role && !existsAfter(path);
+      }
+      function validSeat(d) {
+        return d.keys().hasOnly(['board','uid','email','name','photo','role','invite'])
+          && boardId(d.board) && owner(d.uid) && verified(d.email) && id == d.board + '_' + d.uid
+          && bounded(d.name,500) && bounded(d.photo,2048)
+          && !getAfter(boardPath(d.board)).data.deleted
+          && (d.role == 'owner'
+            ? d.invite == '' && !exists(boardPath(d.board)) && owner(getAfter(boardPath(d.board)).data.owner)
+            : d.role in ['editor','viewer'] && d.invite is string
+              && d.invite.matches('[^/]+') && redeemed(d));
+      }
+      allow read: if owner(resource.data.uid) || activeMember(resource.data.board);
+      allow create: if validSeat(request.resource.data);
+      allow delete: if resource.data.role != 'owner' && manages(resource.data.board);
+    }
+
+    match /folioInvites/{id} {
+      function validInvite(d) {
+        return d.keys().hasOnly(['board','email','role','senderEmail'])
+          && bounded(d.email,320) && d.email.lower() == d.email && d.email.matches('[^ @]+@[^ @]+')
+          && verified(d.senderEmail) && bounded(d.senderEmail,320) && d.role in ['editor','viewer']
+          && boardId(d.board) && manages(d.board) && !getAfter(boardPath(d.board)).data.deleted;
+      }
+      allow read, delete: if verified(resource.data.email) || manages(resource.data.board);
+      allow create: if validInvite(request.resource.data);
+    }
   }
 }

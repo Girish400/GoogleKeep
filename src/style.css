@@ -558,3 +558,22 @@ progress {
     display: none;
   }
 }
+
+.who,
+.who img {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.who {
+  padding: 0;
+  overflow: hidden;
+  background: #dce9dd;
+  color: #264b3e;
+}
+.folio nav {
+  overflow-y: auto;
+  min-height: 0;
+}

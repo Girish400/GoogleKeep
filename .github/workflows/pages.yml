@@ -24,6 +24,11 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npx --yes firebase-tools@15.12.0 emulators:exec --project demo-folio --only firestore "node tests/rules.mjs && npx vitest run tests/collaboration.test.ts"
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

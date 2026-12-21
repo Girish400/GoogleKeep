@@ -24,6 +24,13 @@ const auth = initializeAuth(app, {
 });
 
 function Root() {
+  const [team, setTeam] = useState<import("./teamModel").TeamState>();
+  const [assignment, announce] = useState("");
+  useEffect(() => {
+    if (!assignment) return;
+    const timer = setTimeout(() => announce(""), 6000);
+    return () => clearTimeout(timer);
+  }, [assignment]);
   const [, render] = useReducer((x) => x + 1, 0);
   const [s, setSession] = useState(() => {
     const guest = new Session(render);
@@ -35,7 +42,10 @@ function Root() {
     const offline = () => s.update("Offline");
     const online = () => s.refresh?.();
     const warn = (e: BeforeUnloadEvent) => {
-      if (s.dirty && !s.persistent) {
+      if (
+        (s.dirty && !s.persistent) ||
+        document.querySelector(".team [data-unsaved=true]")
+      ) {
         e.preventDefault();
         e.returnValue = true;
       }
@@ -88,6 +98,41 @@ function Root() {
     const t = setInterval(check, 15000);
     return () => clearInterval(t);
   }, [s]);
+  useEffect(() => {
+    if (!s.write || !auth.currentUser?.email) return;
+    const user = auth.currentUser;
+    let closed = false,
+      stop: (() => void) | undefined;
+    void Promise.all([import("firebase/firestore"), import("./teamStore")])
+      .then(([{ getFirestore }, { profile, connectTeam }]) => {
+        if (!closed)
+          stop = connectTeam(
+            getFirestore(app),
+            profile(user),
+            setTeam,
+            (message) => {
+              announce(message);
+              if (
+                "Notification" in window &&
+                Notification.permission === "granted" &&
+                navigator.serviceWorker?.controller
+              )
+                void navigator.serviceWorker.ready.then((r) =>
+                  r.showNotification("Folio", { body: message }),
+                );
+            },
+          );
+      })
+      .catch(() => {
+        if (!closed)
+          announce("Shared notes could not load. Reconnect to retry.");
+      });
+    return () => {
+      closed = true;
+      stop?.();
+      setTeam(undefined);
+    };
+  }, [s, s.write]);
   async function connect() {
     if (waiting) return;
     setWaiting(true);
@@ -195,37 +240,45 @@ function Root() {
     setSession(guest);
   }
   return (
-    <App
-      key={s.key}
-      data={s.data}
-      change={(d) => s.change(d)}
-      status={waiting ? "Signing in…" : s.status}
-      connected={!!s.write}
-      connect={connect}
-      disconnect={disconnect}
-      persistent={s.persistent}
-      toggleDrafts={() => s.toggle()}
-      retry={() => {
-        if (!s.write) {
-          if (!s.persistent) void connect();
-          else s.update("Draft on device");
-        } else if (!s.busy) {
-          if (s.dirty && s.ready) void s.flush();
-          else s.refresh?.();
-        }
-      }}
-      conflict={!!s.conflict}
-      resolve={(v) => s.resolve(v)}
-      notifications={async () => {
-        if (
-          !("Notification" in window) ||
-          (await Notification.requestPermission()) !== "granted"
-        )
-          alert(
-            "Browser notifications unavailable. Reminders remain visible in Folio.",
-          );
-      }}
-    />
+    <>
+      {assignment && (
+        <div className="toast" role="status">
+          {assignment}
+        </div>
+      )}
+      <App
+        team={s.write ? team : undefined}
+        key={s.key}
+        data={s.data}
+        change={(d) => s.change(d)}
+        status={waiting ? "Signing in…" : s.status}
+        connected={!!s.write}
+        connect={connect}
+        disconnect={disconnect}
+        persistent={s.persistent}
+        toggleDrafts={() => s.toggle()}
+        retry={() => {
+          if (!s.write) {
+            if (!s.persistent) void connect();
+            else s.update("Draft on device");
+          } else if (!s.busy) {
+            if (s.dirty && s.ready) void s.flush();
+            else s.refresh?.();
+          }
+        }}
+        conflict={!!s.conflict}
+        resolve={(v) => s.resolve(v)}
+        notifications={async () => {
+          if (
+            !("Notification" in window) ||
+            (await Notification.requestPermission()) !== "granted"
+          )
+            alert(
+              "Browser notifications unavailable. Reminders remain visible in Folio.",
+            );
+        }}
+      />
+    </>
   );
 }
 createRoot(document.getElementById("root")!).render(<Root />);

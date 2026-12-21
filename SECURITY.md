@@ -7,3 +7,9 @@ Folio shares a Firebase project with Camp Planner. Authentication users and quot
 React renders text without raw HTML. Zod validates records and imports. CSV escapes formula prefixes. Rules enforce top-level shape, ownership and list limits. Nested list values are validated client-side. Meta CSP restricts scripts, frames and connections. Pages cannot set all response headers such as CSP frame-ancestors. Use a host with custom headers if strict anti-framing is required.
 
 Report issues privately to the repository owner. Do not include note text or tokens. Revoke affected sessions and review deployed rules and workflow history after suspected exposure. The signature scanner is a limited check, not a comprehensive audit.
+
+## Collaboration boundaries
+
+The inviter address must equal the owner's verified Google token email. Acceptance requires a verified Google login matching the recipient address. Display names and photos are for presentation. Identify people by their verified email, especially if names collide. Owners control membership. Editors manage note content and tasks. Viewers have read-only access after joining. Rules restrict access at the document level. Existing private folioUsers rules are preserved.
+
+Activity is a convenience log. Client-provided descriptions and times are not an authoritative audit trail. Rules bind actor IDs to the writer. Removing access cannot recall copies already seen. Shared deletion is logical and retains associated records. Avoid sharing sensitive content unless all collaborators are trusted.

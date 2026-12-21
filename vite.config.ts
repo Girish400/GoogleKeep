@@ -9,6 +9,7 @@ export default defineConfig({
     environment: "jsdom",
     coverage: {
       include: [
+        "src/teamModel.ts",
         "src/model.ts",
         "src/store.ts",
         "src/merge.ts",

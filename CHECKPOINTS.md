@@ -5,3 +5,6 @@
 4. Corrected UI tests, conflict guard, draft quota and multi-tab privacy, import limits and retained label race. All local gates passed. Vite warned on deferred Firestore chunk.
 5. Production runs 50870333029, 50871063551 and 50871217851 green. Main matched release 6a9a006. Signed-out tests passed on live mobile, tablet and desktop layouts. Offline draft reload and clearing passed. Google chooser and cancellation verified independently. Owner reported login succeeded.
 6. Browser controller unavailable due to Windows launcher error. Collection group query returned HTTP 400, so check only the synthetic title inside Folio user paths. Browser write confirmation pending.
+
+## Collaboration 1.1
+Baseline 9aeb382 verified against live rules before rollout. RTK summarized Git log. Offline Headroom processed public dependency inventory. Superpowers scoped tests and independent review identified inviter spoofing, viewer activity and revoked access risks. Emulator first reproduced early listener subscription and stale revoked UI, then verified server-confirmed membership and clearing denied views. Local synthetic responsive fixtures fit 360, 820 and 1440 px. Rechecking full gates before deployment.

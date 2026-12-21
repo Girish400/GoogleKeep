@@ -1,16 +1,15 @@
-# Folio Implementation Plan
-> **For agentic workers:** Use Superpowers scoped implementation, independent review and verification.
+# Folio collaboration implementation plan
+> **For agentic workers:** Use Superpowers scoped implementation, TDD, independent review and verification.
 
-**Goal** A private personal notebook on GitHub Pages.
-**Architecture** React, Firebase Google sign-in, per-user Firestore transactions and three-way merge.
-**Tech stack** TypeScript, Vite, Tailwind, Vitest, Playwright and Pages.
+**Goal** Keep every existing personal record private and add invitation-only shared workspaces for Google users.
+**Architecture** Per-note Firestore memberships, in-app email invitations, version-checked edits, one assignee per task and append-only activity.
+**Tech stack** React, TypeScript, Firebase Auth and Firestore, emulator tests and Pages.
 
-- [x] Check origin, baseline and permissions. Preserve README.
-- [x] Lock dependencies and run red tests.
-- [x] Apply approved Firebase fallback. Validate schema, rules, authorization flags, retries and CRUD.
-- [x] Build editor, search, checklists, layouts, reminders and exchange tools.
-- [x] Verify draft privacy, recovery, conflict handling, build, browser, audit and review.
-- [x] Push main, enable Actions Pages, verify deployment, measure Lighthouse and capture screenshots.
-- [ ] Complete owner Google consent. Create a disposable note, verify reload, edit, archive, trash, restore and cleanup under the actual user.
+- [x] Confirm baseline 9aeb382 and existing private rules.
+- [x] Implement and exercise board, invitation, activity, membership and task permissions in emulator.
+- [x] Build realtime data layer, UI, navigation and private note sharing as explicit copy.
+- [x] Test role matrix, conflicts, assignment, alerts and mobile layout. Review and scan.
+- [ ] Compare active rules before additive release. Deploy rules and publish CI-verified build.
+- [ ] Verify Pages, document evidence and limitations.
 
-Rollback via reviewed revert and redeploy. Never clear shared data.
+Rollback by reverting the UI deployment. Restrict access to the new paths if needed. Never remove data or change unrelated project services.

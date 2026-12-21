@@ -47,6 +47,7 @@ export const dataSchema = z
 export type Note = z.infer<typeof noteSchema>;
 export type Data = z.infer<typeof dataSchema>;
 export type Props = {
+  team?: import("./teamModel").TeamState;
   data: Data;
   change: (data: Data) => void;
   status: string;
