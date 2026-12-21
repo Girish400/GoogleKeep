@@ -1,0 +1,2 @@
+# Folio agent guide
+Resume from STATE.md, CHECKPOINTS.md and the latest verified Git commit. Keep PLAN.md as the single plan. Verify assumptions live. Never paste user notes, credentials, raw logs or prompts into commits. Keep private data out of tests. Use isolated temporary records for authorized checks. Preserve unrelated Firebase apps and rules. Use Superpowers tests and review, Ponytail for scope, RTK for routine logs and offline Headroom only for disposable public data. Record failures and recovery. No force pushes.
