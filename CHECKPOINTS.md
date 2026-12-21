@@ -8,3 +8,6 @@
 
 ## Collaboration 1.1
 Baseline 9aeb382 verified against live rules before rollout. RTK summarized Git log. Offline Headroom processed public dependency inventory. Superpowers scoped tests and independent review identified inviter spoofing, viewer activity and revoked access risks. Emulator first reproduced early listener subscription and stale revoked UI, then verified server-confirmed membership and clearing denied views. Local synthetic responsive fixtures fit 360, 820 and 1440 px. Rechecking full gates before deployment.
+
+### Release 53874a6 — VERIFIED
+All 35 Vitest checks passed with emulator, plus the authorization suite and three local and production Playwright layouts. Synthetic two-browser test initially hit fixture CSP, mixed-case identity and premature checkbox assertions. Corrected the fixture to permit only localhost in the test page, normalize via the app profile helper and wait for acknowledgement. Owner and editor scenarios then passed through reload and revocation. Production CSP remained restricted. Active rules matched before and after deployment. Four anonymous reads denied. GitHub Actions 50874504463 completed successfully. Live teamStore asset verified. Two real Google accounts have not been tested together.

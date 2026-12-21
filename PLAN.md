@@ -9,7 +9,7 @@
 - [x] Implement and exercise board, invitation, activity, membership and task permissions in emulator.
 - [x] Build realtime data layer, UI, navigation and private note sharing as explicit copy.
 - [x] Test role matrix, conflicts, assignment, alerts and mobile layout. Review and scan.
-- [ ] Compare active rules before additive release. Deploy rules and publish CI-verified build.
-- [ ] Verify Pages, document evidence and limitations.
+- [x] Compare active rules before additive release. Deploy rules and publish CI-verified build.
+- [x] Verify Pages, document evidence and limitations.
 
 Rollback by reverting the UI deployment. Restrict access to the new paths if needed. Never remove data or change unrelated project services.

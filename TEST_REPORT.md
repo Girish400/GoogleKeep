@@ -12,3 +12,11 @@ The Google popup reached accounts.google.com and cancellation returned to Folio.
 
 ## 1.1 release candidate
 Clean install, lint, type checks, build and npm audit passed with zero known vulnerabilities. The deferred Firebase bundle still triggers the 500 kB size warning. Java 21 and Firebase CLI 15.12.0 ran the isolated demo-folio emulator. The dedicated authorization suite and all 35 Vitest tests passed, including two Firebase SDK clients accepting, editing, assigning, receiving alerts, completing, revoking access and deleting. The three local Playwright regressions passed. Separately inspected synthetic signed-in UI at widths 360, 820 and 1440. No real collaborator was contacted.
+
+## 1.1 production verification
+
+[Workflow 50874504463](https://github.com/Girish400/GoogleKeep/actions/runs/50874504463) published application 53874a6. Confirmed the deployed worker referenced a retrievable collaboration bundle with the membership and invitation collections. Signed-out Playwright passed on Pages at 360, 820 and 1440 px. The Google account chooser opened and cancellation was handled. Live rules matched the local release and anonymous reads of private notes, boards, invites and seats returned HTTP 403.
+
+Two isolated Chrome sessions at desktop and phone widths used the local Firestore emulator and simulated verified Google profiles. Verified an owner could invite an editor and assign a dated task. Completion propagated back to the owner. My tasks retained completion on a fresh page load. Revoking access removed the task from the editor's screen.
+
+To repeat with two consenting Google accounts on production, create a disposable shared note, invite an editor via their exact Google email and accept under Shared notes. Assign a task, complete it as editor, reload and sign in again. Confirm completion on both devices, remove the editor and verify revocation. Remove only that disposable note. This live two-account scenario remains unverified.
