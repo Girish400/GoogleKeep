@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function labels(value) {
+      return value is list && value.size() <= 100 && value.toSet().size() == value.size();
+    }
+    function utc(value) {
+      return value is string && value.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,9})?Z');
+    }
+    // Rules bound the lists. The client schema checks each item and label.
+    function validNote(id, n) {
+      return n.keys().hasOnly(['id','title','content','items','checklist','color',
+                'pinned','archived','trashed','created','updated','reminder','labels','version'])
+        && n.id == id && id.matches('[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}')
+        && n.title is string && n.title.size() <= 500
+        && n.content is string && n.content.size() <= 45000
+        && n.items is list && n.items.size() <= 100
+        && n.checklist is bool
+        && n.color in ['paper','honey','peach','rose','lilac','sky','mint','sage']
+        && n.pinned is bool && n.archived is bool && n.trashed is bool
+        && utc(n.created) && utc(n.updated) && (n.reminder == '' || utc(n.reminder))
+        && labels(n.labels) && n.version is int && n.version >= 1;
+    }
+    match /folioUsers/{uid}/notes/{id} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && validNote(id, request.resource.data);
+    }
+    match /folioUsers/{uid}/settings/labels {
+      allow get: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['labels'])
+        && labels(request.resource.data.labels);
+    }
+  }
+}
