@@ -1,16 +1,16 @@
 # Folio Implementation Plan
-> **For agentic workers:** Use superpowers:subagent-driven-development with scoped file ownership and isolated tests.
+> **For agentic workers:** Use Superpowers scoped implementation, independent review and verification.
 
-**Goal** Deliver a private personal notebook at /GoogleKeep/ backed by the specified spreadsheet.
-**Architecture** React state, typed domain, three-way reconciliation, GIS Picker and Sheets v4.
-**Tech stack** Strict TypeScript, Vite, Tailwind, Vitest, Playwright, Pages.
+**Goal** A private personal notebook on GitHub Pages.
+**Architecture** React, Firebase Google sign-in, per-user Firestore transactions and three-way merge.
+**Tech stack** TypeScript, Vite, Tailwind, Vitest, Playwright and Pages.
 
-- [x] Check origin, baseline and access. Preserve README.
-- [ ] Lock dependencies and run red domain and browser tests.
-- [ ] Build src/model.ts, src/sheets.ts and tests for schema, retries, conflicts and CRUD.
-- [ ] Build src/App.tsx and CSS. Exercise keyboard, cards, workflows and narrow screens.
-- [ ] Wire auth, sync, draft privacy and PWA. Review boundary and round trips.
-- [ ] Run clean install, lint, types, tests, build, browser and audit. Review diff.
-- [ ] Push main, enable Actions Pages and verify assets. Only test live persistence after restricted sharing and OAuth consent. Use a unique disposable note and verify reload, edit, archive, trash, restore and cleanup.
+- [x] Check origin, baseline and permissions. Preserve README.
+- [x] Lock dependencies and run red tests.
+- [x] Apply approved Firebase fallback. Validate schema, rules, authorization flags, retries and CRUD.
+- [x] Build editor, search, checklists, layouts, reminders and exchange tools.
+- [x] Verify draft privacy, recovery, conflict handling, build, browser, audit and review.
+- [x] Push main, enable Actions Pages, verify deployment, measure Lighthouse and capture screenshots.
+- [ ] Complete owner Google consent. Create a disposable note, verify reload, edit, archive, trash, restore and cleanup under the actual user.
 
-Rollback via revert of release commits and redeploy. Never roll back by clearing a sheet.
+Rollback via reviewed revert and redeploy. Never clear shared data.
