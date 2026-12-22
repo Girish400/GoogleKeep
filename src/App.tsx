@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  MapPinned,
   Users,
   UserRoundCheck,
   Send,
@@ -49,6 +50,8 @@ import {
 } from "./model";
 import "./style.css";
 import Team from "./Team";
+import Trip from "./Trip";
+import { blankTrip } from "./tripModel";
 import { teamPages, type TeamPage } from "./teamModel";
 
 const colors: Note["color"][] = [
@@ -197,16 +200,19 @@ function Art() {
 }
 
 export default function App(p: Props) {
-  const [area, setArea] = useState<TeamPage>();
-  const [selected, select] = useState("");
+  const [area, setArea] = useState<TeamPage | undefined>(
+    p.guestTrip ? "Day trips" : undefined,
+  );
+  const [selected, select] = useState(p.guestTrip && p.connected ? "new" : "");
   function canLeave() {
     return (
       !document.querySelector(".team [data-unsaved=true]") ||
-      confirm("Discard unsaved shared edits?")
+      confirm("Discard unsaved edits?")
     );
   }
   function navigate(next: TeamPage, id = "") {
     if (!canLeave()) return;
+    p.onTripDraft?.(null);
     setArea(next);
     select(id);
     query("");
@@ -249,6 +255,7 @@ export default function App(p: Props) {
   }, [notice]);
   function go(target: Page, chosen: string[] = []) {
     if (!canLeave()) return;
+    p.onTripDraft?.(null);
     setArea(undefined);
     select("");
     setPage(target);
@@ -844,23 +851,34 @@ export default function App(p: Props) {
               </button>
             );
           })}
+          <button
+            className={area === "Day trips" ? "active" : ""}
+            onClick={() => navigate("Day trips")}
+          >
+            <MapPinned />
+            Day trips
+          </button>
           {p.connected &&
-            teamPages.map((name, i) => {
-              const Icon = [FolderOpen, Users, UserRoundCheck, Send, Share2][i];
-              return (
-                <button
-                  key={name}
-                  className={area === name ? "active" : ""}
-                  onClick={() => navigate(name)}
-                >
-                  <Icon />
-                  {name}
-                  {name === "Shared notes" && !!p.team?.invites.length && (
-                    <strong>{p.team.invites.length}</strong>
-                  )}
-                </button>
-              );
-            })}
+            teamPages
+              .filter((name) => name !== "Day trips")
+              .map((name, i) => {
+                const Icon = [FolderOpen, Users, UserRoundCheck, Send, Share2][
+                  i
+                ];
+                return (
+                  <button
+                    key={name}
+                    className={area === name ? "active" : ""}
+                    onClick={() => navigate(name)}
+                  >
+                    <Icon />
+                    {name}
+                    {name === "Shared notes" && !!p.team?.invites.length && (
+                      <strong>{p.team.invites.length}</strong>
+                    )}
+                  </button>
+                );
+              })}
           <div className="row labelhead">
             <button
               aria-label="Labels"
@@ -950,9 +968,22 @@ export default function App(p: Props) {
           )}
         </header>
         <div className="workspace">
-          {area && p.connected ? (
+          {area === "Day trips" && !p.connected ? (
+            <div className="team">
+              <h1>Day trips</h1>
+              <Trip
+                key="guest"
+                initial={blankTrip()}
+                onDraft={p.onTripDraft}
+                guestDraft={p.guestTrip}
+                close={() => go("Notes")}
+              />
+            </div>
+          ) : area && p.connected ? (
             p.team ? (
               <Team
+                guestTrip={p.guestTrip}
+                clearGuest={() => p.onTripDraft?.(null)}
                 team={{ ...p.team, selected }}
                 page={area}
                 search={q}
@@ -1139,6 +1170,22 @@ export default function App(p: Props) {
                   </p>
                 )}
                 <p role="status">{p.status}</p>
+                {p.toggleRemember && (
+                  <>
+                    <label className="row">
+                      <input
+                        type="checkbox"
+                        checked={p.remember}
+                        onChange={p.toggleRemember}
+                      />
+                      Stay signed in on this device
+                    </label>
+                    <small>
+                      Turn off on a shared device. Disconnect when you finish.
+                      Browser privacy settings can limit saved sessions.
+                    </small>
+                  </>
+                )}
                 <div className="row wrap">
                   <button
                     className="primary"

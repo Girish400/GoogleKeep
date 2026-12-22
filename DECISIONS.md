@@ -3,3 +3,9 @@ The anonymous Sheets query returned an error and no authorized Sheets client was
 
 ## 1.1 sharing
 An explicit shared copy avoids exposing edits to an existing private note. Google account email addresses route in-app invitations without a mail provider or public user directory. Members must accept before assignment. UIDs identify people independently of display names. Viewers may receive assignments but an editor or owner must mark them complete. The owner can remove and reinvite with a different role.
+
+## Day trips and food
+Keep personal notes unchanged. Trips are owner-only Folio boards until explicitly shared. Guest planning is in memory, with a local text download. Each meal includes time, meal type, menu, place, dietary notes and cost. Trips combine stop and meal costs in one currency. No external mapping, location or food services.
+
+## Remembered login
+Firebase Authentication owns per-browser Google sessions through IndexedDB, with memory-only mode on shared devices or unavailable storage. The only localStorage sign-in preference is on or off. No reusable login credentials are copied into Firestore. Firestore stores itinerary data and membership under existing owner permissions.

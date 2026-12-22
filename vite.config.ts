@@ -10,6 +10,7 @@ export default defineConfig({
     coverage: {
       include: [
         "src/teamModel.ts",
+        "src/tripModel.ts",
         "src/model.ts",
         "src/store.ts",
         "src/merge.ts",

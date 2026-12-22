@@ -191,6 +191,36 @@ test("private notes and shared board authorization", async (t) => {
   await allow(
     updateDoc(doc(editor, path), { title: "Updated", actor: "editor" }),
   );
+  const trip = {
+    date: "2028-02-29",
+    origin: "Park",
+    budget: "50.00",
+    currency: "USD",
+    meals: [],
+    stops: [
+      { id: board, time: "10:00", place: "Trail", details: "", cost: "" },
+    ],
+  };
+  const outing = doc(owner, "folioBoards/00000002-2222-4333-8444-555555555555");
+  const tripBatch = writeBatch(owner);
+  tripBatch.set(outing, { ...metadata, trip });
+  tripBatch.set(doc(owner, "folioSeats/" + outing.id + "_owner"), {
+    ...seat("owner", "owner"),
+    board: outing.id,
+  });
+  await allow(tripBatch.commit());
+  await deny(getDoc(doc(other, outing.path)));
+  await deny(updateDoc(doc(viewer, path), { actor: "viewer", trip }));
+  for (const bad of [
+    { date: "2027-02-29" },
+    { stops: [] },
+    { currency: "ZZZ" },
+    { budget: "-1" },
+    { meals: Array(16).fill({}) },
+    { unexpected: true },
+  ]) {
+    await deny(updateDoc(outing, { trip: { ...trip, ...bad } }));
+  }
   const item = doc(editor, taskPath);
   await deny(updateDoc(item, { text: "spoof" }));
   await deny(updateDoc(item, { actor: "editor", due: "2026-13-31" }));

@@ -11,3 +11,16 @@ Baseline 9aeb382 verified against live rules before rollout. RTK summarized Git 
 
 ### Release 53874a6 — VERIFIED
 All 35 Vitest checks passed with emulator, plus the authorization suite and three local and production Playwright layouts. Synthetic two-browser test initially hit fixture CSP, mixed-case identity and premature checkbox assertions. Corrected the fixture to permit only localhost in the test page, normalize via the app profile helper and wait for acknowledgement. Owner and editor scenarios then passed through reload and revocation. Production CSP remained restricted. Active rules matched before and after deployment. Four anonymous reads denied. GitHub Actions 50874504463 completed successfully. Live teamStore asset verified. Two real Google accounts have not been tested together.
+
+### Day trips and food plan — implementation checkpoint
+Started from clean main 22df861. Active Firestore rules matched baseline. Original rules rejected the new board shape, then the emulator suite passed with an optional itinerary field. Added single-day itinerary, guest preview, text download, chronological stops, meals, menu, locations, dietary notes and one combined budget. Eight focused planner, food and model tests passed. Lint passed. Typecheck failed because the optional navigation area omitted undefined. Next fix navigation typing and run integrated collaboration and responsive tests. No release or live rule change yet.
+
+### Resumed verification
+Navigation typing corrected and strict typecheck passed. Two local SDK clients verified a meal update and revocation. Three guest browser tests passed, but the 360 px screenshot exposed excessive wrapping of the budget total. Add an explicit line-height regression check. Headroom skipped because there is no large disposable JSON. Used RTK for Git history and Superpowers and Ponytail for plan, tests and implementation.
+
+Navigation type error fixed. Two Firebase clients passed trip and meal edits. Added a failing width regression that measured five lines for the 360 px budget total. Next rerun after CSS fix. New request to remember Google login adds auth restoration tests.
+
+### Auth and trip browser gate
+Fixed five-line mobile total and currency display. Production build, lint, types, six Playwright cases and audit passed. First emulator run stopped safely when Auth was unavailable. Added loopback Auth configuration. Test then verified guest-to-cloud itinerary transfer and session restoration but initially checked the opt-out too early. Waiting for SDK persistence completed all four browser checks including Disconnect and shared-device mode. No login secrets stored in Firestore.
+
+Pre-release 1.2 verification passed. 43 Vitest tests with Firestore, separate rules suite, six Playwright cases, Auth browser test, typecheck, lint, build and zero known npm vulnerabilities. Live baseline matched Git 22df861. Next apply compatible optional trip rules then publish Pages. Revert frontend if necessary and preserve existing records.

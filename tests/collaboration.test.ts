@@ -4,7 +4,7 @@ import { initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { readFileSync } from "node:fs";
 import { connectTeam } from "../src/teamStore";
 import type { TeamState, Person } from "../src/teamModel";
-import { newNote } from "../src/model";
+import { blankTrip, newMeal } from "../src/tripModel";
 import type { Firestore } from "firebase/firestore";
 it.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)(
   "synchronizes invite, edit, assignment, alert, completion and revocation between two real SDK clients",
@@ -56,7 +56,13 @@ it.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)(
         { timeout: 5500 },
       );
     try {
-      const id = await a.state().create({ ...newNote(), title: "Shared" });
+      const day = blankTrip();
+      day.title = "Shared";
+      Object.assign(day.stops[0], { time: "09:00", place: "Lake" });
+      day.meals = [
+        { ...newMeal(), time: "12:00", menu: "Picnic", cost: "12.50" },
+      ];
+      const id = await a.state().create(undefined, day);
       await wait(() => a.board()?.people.length);
       expect(a.board().id).toBe(id);
       await a.state().invite(a.board(), "second@example.org", "editor");
@@ -66,8 +72,18 @@ it.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)(
         () => b.board()?.people.length === 2 && a.board()?.people.length === 2,
       );
       const old = a.board();
-      await b.state().edit(b.board(), { title: "Updated", content: "Notes" });
+      expect(b.board().trip?.meals[0].menu).toBe("Picnic");
+      const trip = {
+        ...day,
+        title: "Updated",
+        notes: "Notes",
+        meals: [{ ...day.meals[0], menu: "Sandwiches" }],
+      };
+      await b
+        .state()
+        .edit(b.board(), { title: trip.title, content: trip.notes, trip });
       await wait(() => a.board().title === "Updated");
+      expect(a.board().trip?.meals[0].menu).toBe("Sandwiches");
       await expect(
         a.state().edit(old, { title: "Overwrite", content: "" }),
       ).rejects.toThrow(/changed/);

@@ -1,8 +1,11 @@
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useReducer, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { initializeApp } from "firebase/app";
 import {
   initializeAuth,
+  indexedDBLocalPersistence,
+  setPersistence,
+  type User,
   browserPopupRedirectResolver,
   GoogleAuthProvider,
   inMemoryPersistence,
@@ -18,12 +21,57 @@ import App from "./App";
 import "./style.css";
 
 const app = initializeApp(config, "folio");
+const rememberKey = "folio:remember";
+function rememberDevice() {
+  try {
+    return localStorage.getItem(rememberKey) !== "off";
+  } catch {
+    return false;
+  }
+}
 const auth = initializeAuth(app, {
-  persistence: inMemoryPersistence,
+  persistence: rememberDevice()
+    ? [indexedDBLocalPersistence, inMemoryPersistence]
+    : inMemoryPersistence,
   popupRedirectResolver: browserPopupRedirectResolver,
 });
 
 function Root() {
+  const [remember, setRemember] = useState(rememberDevice);
+  const [starting, setStarting] = useState(true);
+  const connecting = useRef(false);
+  const changing = useRef(false);
+  async function toggleRemember() {
+    if (changing.current || connecting.current) return;
+    changing.current = true;
+    const next = !remember;
+    try {
+      await setPersistence(
+        auth,
+        next ? indexedDBLocalPersistence : inMemoryPersistence,
+      );
+      setRemember(next);
+      localStorage.setItem(rememberKey, next ? "on" : "off");
+    } catch {
+      alert(
+        "Could not save the sign-in preference. Disconnect before leaving a shared device.",
+      );
+    } finally {
+      changing.current = false;
+    }
+  }
+  function reset(message: string) {
+    s.stop();
+    setGuestTrip(null);
+    setTeam(undefined);
+    const guest = new Session(render);
+    guest.load("folio:guest");
+    guest.status = message;
+    setSession(guest);
+  }
+  const [guestTrip, setGuestTrip] = useState<
+    import("./tripModel").TripData | null
+  >(null);
   const [team, setTeam] = useState<import("./teamModel").TeamState>();
   const [assignment, announce] = useState("");
   useEffect(() => {
@@ -54,12 +102,14 @@ function Root() {
     window.addEventListener("offline", offline);
     window.addEventListener("beforeunload", warn);
     const unsubscribe = onIdTokenChanged(auth, (user) => {
-      if (!user && s.write) {
-        s.unsubscribe?.();
-        s.write = undefined;
-        s.ready = false;
-        s.update("Authentication required");
+      if (connecting.current) return;
+      if (s.write && (!user || s.key !== "folio:user:" + user.uid)) {
+        reset("Authentication required");
+      } else if (user && !s.write && !s.dirty) {
+        void connect(user);
+        return;
       }
+      setStarting(false);
     });
     return () => {
       unsubscribe();
@@ -133,15 +183,19 @@ function Root() {
       setTeam(undefined);
     };
   }, [s, s.write]);
-  async function connect() {
-    if (waiting) return;
+  async function connect(restored?: User) {
+    if (connecting.current || changing.current) return;
+    connecting.current = true;
     setWaiting(true);
     try {
-      const { user } = await signInWithPopup(auth, new GoogleAuthProvider());
+      const user =
+        restored ??
+        (await signInWithPopup(auth, new GoogleAuthProvider())).user;
       const [{ getFirestore }, { save, watch }] = await Promise.all([
         import("firebase/firestore"),
         import("./store"),
       ]);
+      if (restored && auth.currentUser?.uid !== restored.uid) return;
       const db = getFirestore(app);
       const key = "folio:user:" + user.uid;
       if (s.key !== "folio:guest" && s.key !== key) {
@@ -152,7 +206,7 @@ function Root() {
       const session = s.key === key ? s : new Session(render);
       if (session !== s) {
         session.load(key);
-        if (s.dirty) {
+        if (s.dirty && !restored) {
           if (
             !confirm(
               "Add these device notes to the selected Google account? Cancel to stay on device.",
@@ -219,6 +273,8 @@ function Root() {
             : "Sign-in failed · retry",
       );
     } finally {
+      connecting.current = false;
+      setStarting(false);
       setWaiting(false);
     }
   }
@@ -227,18 +283,35 @@ function Root() {
       s.update("Saving · please wait");
       return;
     }
-    if (s.dirty && !confirm("Discard unsaved edits and disconnect?")) return;
-    s.stop();
+    if (
+      (s.dirty || document.querySelector(".team [data-unsaved=true]")) &&
+      !confirm("Discard unsaved edits and disconnect?")
+    )
+      return;
+    connecting.current = true;
+    try {
+      await signOut(auth);
+    } catch {
+      alert("Could not disconnect. Retry before leaving this device.");
+      return;
+    } finally {
+      connecting.current = false;
+    }
     try {
       localStorage.removeItem(s.key);
     } catch {
       alert("Could not clear drafts. Clear site data on this device.");
     }
-    await signOut(auth);
-    const guest = new Session(render);
-    guest.load("folio:guest");
-    setSession(guest);
+    reset("Sign in to sync");
   }
+  if (starting)
+    return (
+      <div className="folio">
+        <p role="status" className="p-6">
+          Opening Folio…
+        </p>
+      </div>
+    );
   return (
     <>
       {assignment && (
@@ -247,13 +320,17 @@ function Root() {
         </div>
       )}
       <App
+        guestTrip={guestTrip ?? undefined}
+        onTripDraft={setGuestTrip}
         team={s.write ? team : undefined}
         key={s.key}
         data={s.data}
         change={(d) => s.change(d)}
         status={waiting ? "Signing in…" : s.status}
         connected={!!s.write}
-        connect={connect}
+        connect={() => void connect()}
+        remember={remember}
+        toggleRemember={toggleRemember}
         disconnect={disconnect}
         persistent={s.persistent}
         toggleDrafts={() => s.toggle()}

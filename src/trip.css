@@ -1,0 +1,149 @@
+.trip {
+  container-type: inline-size;
+  max-width: 960px;
+  margin-inline: auto;
+}
+.trip-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--soft);
+  padding: 20px;
+  display: grid;
+  align-items: center;
+  min-height: 128px;
+}
+.trip-land {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  width: min(60%, 420px);
+}
+.trip-banner div {
+  width: 53%;
+}
+.trip-banner small {
+  letter-spacing: 0.16em;
+  font-weight: 650;
+  color: var(--green);
+}
+.trip-banner h2 {
+  font:
+    normal clamp(24px, 5cqi, 34px)/1.18 Georgia,
+    serif;
+  margin: 4px 0;
+}
+.trip h3,
+.trip .food-plan h2 {
+  font:
+    normal 23px Georgia,
+    serif;
+  margin-top: 8px;
+}
+.trip .food-plan,
+.trip form,
+.trip-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.trip-hint,
+.trip-summary p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.trip-summary p {
+  white-space: pre-wrap;
+}
+.trip-summary time {
+  font-variant-numeric: tabular-nums;
+  color: var(--green);
+  font-weight: 600;
+}
+.trip ol {
+  counter-reset: stop;
+}
+.trip ol > li {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 0 20px 40px;
+  counter-increment: stop;
+}
+.trip ol > li:last-child {
+  padding-bottom: 0;
+}
+.trip ol > li:before {
+  content: counter(stop);
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--on);
+  background: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+}
+.trip ol > li:not(:last-child):after {
+  content: "";
+  position: absolute;
+  top: 28px;
+  bottom: 0;
+  left: 13px;
+  width: 2px;
+  background: var(--soft);
+}
+.trip .meal {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--side);
+}
+.trip .meal .row,
+.trip li .row {
+  align-items: end;
+}
+.team .trip label.trip-wide {
+  flex: 3 1 170px;
+}
+.team .trip label.trip-time {
+  flex: 0 1 155px;
+}
+.team .trip label.trip-short {
+  flex: 1 1 92px;
+}
+.trip-total strong.grow {
+  flex: 1 1 160px;
+}
+.trip-total {
+  border-radius: 12px;
+  background: var(--side);
+  padding: 14px;
+  gap: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.team .trip textarea {
+  min-height: 82px;
+}
+@container (max-width:500px) {
+  .trip-banner {
+    padding: 14px 14px 66px;
+  }
+  .trip-land {
+    width: 245px;
+  }
+  .trip-banner div {
+    width: 100%;
+  }
+  .team .trip label.trip-time {
+    flex: auto;
+    width: 100%;
+  }
+  .trip ol > li {
+    padding-left: 34px;
+  }
+}

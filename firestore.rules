@@ -74,8 +74,17 @@ service cloud.firestore {
     }
 
     match /folioBoards/{board} {
+      function validTrip(t) {
+        return t is map && t.keys().hasOnly(['date','origin','budget','currency','stops','meals'])
+          && calendarDate(t.date) && bounded(t.origin,240)
+          && t.currency in ['USD','EUR','GBP','INR','CAD','AUD']
+          && t.budget.matches('([0-9]{1,8}([.][0-9]{1,2})?)?')
+          && t.stops is list && t.stops.size() > 0 && t.stops.size() <= 30
+          && t.meals is list && t.meals.size() <= 15;
+      }
       function validBoard(d) {
-        return d.keys().hasOnly(['owner','title','content','at','actor','deleted'])
+        return d.keys().hasOnly(['owner','title','content','at','actor','deleted','trip'])
+          && (!('trip' in d) || (validTrip(d.trip) && !d.deleted && bounded(d.title,160) && bounded(d.content,4000)))
           && attributed(d) && bounded(d.title,500) && bounded(d.content,45000)
           && d.deleted is bool;
       }
@@ -86,6 +95,7 @@ service cloud.firestore {
         && getAfter(seatPath(board,request.auth.uid)).data.role == 'owner';
       allow update: if !resource.data.deleted && validBoard(request.resource.data)
         && request.resource.data.owner == resource.data.owner
+        && (request.resource.data.deleted || (('trip' in request.resource.data) == ('trip' in resource.data)))
         && (owner(resource.data.owner) || (!request.resource.data.deleted && canEdit(board)));
 
       match /tasks/{id} {

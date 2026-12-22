@@ -121,3 +121,22 @@
     display: block;
   }
 }
+
+.food-plan,
+.meal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.meal {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--side);
+  padding: 14px;
+}
+.meal .row {
+  align-items: end;
+}
+.trip .food-plan h2 {
+  font-size: 23px;
+}

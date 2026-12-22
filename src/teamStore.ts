@@ -1,5 +1,6 @@
 import {
   collection,
+  deleteField,
   doc,
   query,
   where,
@@ -13,6 +14,7 @@ import {
   type WriteBatch,
   type DocumentReference,
 } from "firebase/firestore";
+import { tripFields } from "./tripModel";
 import type { User } from "firebase/auth";
 import { z } from "zod";
 import {
@@ -124,13 +126,15 @@ export function connectTeam(
     invites: [],
     selected: "",
     error: "",
-    async create(note) {
+    async create(note, trip) {
+      const fields = trip ? tripFields(trip) : {};
       const id = crypto.randomUUID();
       await commit((batch) => {
         batch.set(board(id), {
           owner: actor,
           title: note?.title || "",
           content: note?.content || "",
+          ...fields,
           deleted: false,
           ...stamp(),
         });
@@ -146,14 +150,25 @@ export function connectTeam(
             at: now(),
           });
         }
-        log(batch, id, note ? "Created a shared copy" : "Created the note");
+        log(
+          batch,
+          id,
+          trip
+            ? "Planned a day trip"
+            : note
+              ? "Created a shared copy"
+              : "Created the note",
+        );
       });
       return id;
     },
-    edit(b, { title, content }) {
+    edit(b, { title, content, trip }) {
       return update(board(b.id), b.at, (tx) => {
-        tx.update(board(b.id), { title, content, ...stamp() });
-        log(tx, b.id, "Edited the note");
+        tx.update(board(b.id), {
+          ...(trip ? tripFields(trip) : { title, content }),
+          ...stamp(),
+        });
+        log(tx, b.id, trip ? "Updated the day trip" : "Edited the note");
       });
     },
     task(b, old, input) {
@@ -245,6 +260,7 @@ export function connectTeam(
           title: "",
           content: "",
           deleted: true,
+          ...(b.trip ? { trip: deleteField() } : {}),
           ...stamp(),
         });
         log(tx, b.id, "Deleted the shared note");

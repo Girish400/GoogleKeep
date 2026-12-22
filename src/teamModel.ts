@@ -1,3 +1,4 @@
+import { itinerary, type TripData } from "./tripModel";
 import { z } from "zod";
 import type { Note } from "./model";
 const uid = z
@@ -33,6 +34,7 @@ export const boardSchema = z.object({
   title: name,
   content: z.string().max(45000),
   deleted: z.boolean(),
+  trip: itinerary.optional(),
   ...stamp,
 });
 export const taskSchema = z.object({
@@ -64,6 +66,7 @@ export const teamPages = [
   "My tasks",
   "Assigned by me",
   "Collaborators",
+  "Day trips",
 ] as const;
 export type TeamPage = (typeof teamPages)[number];
 export type Changes = Pick<Task, "text" | "assignee" | "due" | "done">;
@@ -73,10 +76,10 @@ export type TeamState = {
   invites: Invite[];
   selected: string;
   error: string;
-  create: (note?: Note) => Promise<string>;
+  create: (note?: Note, trip?: TripData) => Promise<string>;
   edit: (
     board: Board,
-    changes: { title: string; content: string },
+    changes: { title: string; content: string; trip?: TripData },
   ) => Promise<void>;
   task: (board: Board, old: Task | null, changes: Changes) => Promise<void>;
   removeTask: (board: Board, t: Task) => Promise<void>;

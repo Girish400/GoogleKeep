@@ -2,12 +2,16 @@ import { it, expect, vi } from "vitest";
 import { act, fireEvent, screen } from "@testing-library/react";
 import type { Data } from "../src/model";
 const popup = vi.fn();
-let tokenChanged: (u: null) => void;
+const current = { uid: "test-user" };
+const store = vi.fn();
+let tokenChanged: (u: null | typeof current) => void;
 const stop = vi.fn();
 vi.mock("firebase/auth", () => ({
-  initializeAuth: () => ({}),
+  initializeAuth: () => ({ currentUser: current }),
   browserPopupRedirectResolver: {},
-  inMemoryPersistence: {},
+  inMemoryPersistence: { type: "NONE" },
+  indexedDBLocalPersistence: { type: "LOCAL" },
+  setPersistence: store,
   GoogleAuthProvider: class {},
   signOut: vi.fn(),
   signInWithPopup: popup,
@@ -30,6 +34,7 @@ it("handles denied consent, accepted sign-in and session loss", async () => {
   await act(async () => {
     await import("../src/main");
   });
+  await act(async () => tokenChanged(null));
   const login = () =>
     fireEvent.click(
       screen.getByRole("button", { name: "Sign in with Google" }),
@@ -44,4 +49,22 @@ it("handles denied consent, accepted sign-in and session loss", async () => {
   act(() => tokenChanged(null));
   expect(stop).toHaveBeenCalled();
   expect(screen.getByTitle("Authentication required")).toBeTruthy();
+  await act(async () => tokenChanged(current));
+  await screen.findByTitle("Saved");
+  expect(popup).toHaveBeenCalledTimes(2);
+  fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+  const remember = screen.getByLabelText(
+    "Stay signed in on this device",
+  ) as HTMLInputElement;
+  expect(remember.checked).toBe(true);
+  await act(async () => {
+    fireEvent.click(remember);
+  });
+  expect(store).toHaveBeenCalledWith(expect.anything(), { type: "NONE" });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Disconnect" }));
+  });
+  expect(
+    screen.getByRole("button", { name: "Sign in with Google" }),
+  ).toBeTruthy();
 });

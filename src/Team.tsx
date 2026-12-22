@@ -19,6 +19,8 @@ import type {
 } from "./teamModel";
 import { avatar } from "./teamModel";
 import "./team.css";
+import Trip from "./Trip";
+import { blankTrip, today, type TripData } from "./tripModel";
 
 function Avatar({ person: p }: { person: Person }) {
   const [failed, set] = useState(false);
@@ -345,7 +347,12 @@ function Detail({
       <div className="row wrap">
         <button
           onClick={() => {
-            if (!draft || confirm("Discard unsaved note edits?")) back();
+            if (
+              (!draft &&
+                !document.querySelector(".team [data-unsaved=true]")) ||
+              confirm("Discard unsaved edits?")
+            )
+              back();
           }}
         >
           <ArrowLeft /> Back
@@ -354,69 +361,88 @@ function Detail({
       </div>
       <div className="team-layout">
         <div>
-          <section className="team-panel">
-            {!role || role === "viewer" ? (
-              <>
-                <h1>{board.title || "Untitled"}</h1>
-                <p className="whitespace-pre-wrap">{board.content}</p>
-              </>
-            ) : (
-              <form
-                data-unsaved={!!draft}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (draft)
-                    void run(async () => {
-                      await team.edit(draft.base, {
-                        title: draft.title,
-                        content: draft.content,
+          {board.trip ? (
+            <Trip
+              key={board.id}
+              initial={{
+                ...board.trip,
+                title: board.title,
+                notes: board.content,
+              }}
+              readOnly={!role || role === "viewer"}
+              save={(trip) =>
+                team.edit(board, {
+                  title: trip.title,
+                  content: trip.notes,
+                  trip,
+                })
+              }
+            />
+          ) : (
+            <section className="team-panel">
+              {!role || role === "viewer" ? (
+                <>
+                  <h1>{board.title || "Untitled"}</h1>
+                  <p className="whitespace-pre-wrap">{board.content}</p>
+                </>
+              ) : (
+                <form
+                  data-unsaved={!!draft}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (draft)
+                      void run(async () => {
+                        await team.edit(draft.base, {
+                          title: draft.title,
+                          content: draft.content,
+                        });
+                        set(null);
                       });
-                      set(null);
-                    });
-                }}
-              >
-                <fieldset disabled={busy}>
-                  <input
-                    className="team-title"
-                    maxLength={500}
-                    aria-label="Note title"
-                    placeholder="Untitled"
-                    value={draft?.title ?? board.title}
-                    onChange={(e) =>
-                      set({
-                        base: board,
-                        ...(draft || { content: board.content }),
-                        title: e.target.value,
-                      })
-                    }
-                  />
-                  <textarea
-                    maxLength={45000}
-                    rows={5}
-                    aria-label="Note text"
-                    placeholder="Write a shared note…"
-                    value={draft?.content ?? board.content}
-                    onChange={(e) =>
-                      set({
-                        base: board,
-                        ...(draft || { title: board.title }),
-                        content: e.target.value,
-                      })
-                    }
-                  />
-                  {draft && (
-                    <div className="row wrap">
-                      <button className="primary">Save changes</button>
-                      <button type="button" onClick={() => set(null)}>
-                        Discard
-                      </button>
-                    </div>
-                  )}
-                </fieldset>
-              </form>
-            )}
-            {alert}
-          </section>
+                  }}
+                >
+                  <fieldset disabled={busy}>
+                    <input
+                      className="team-title"
+                      maxLength={500}
+                      aria-label="Note title"
+                      placeholder="Untitled"
+                      value={draft?.title ?? board.title}
+                      onChange={(e) =>
+                        set({
+                          base: board,
+                          ...(draft || { content: board.content }),
+                          title: e.target.value,
+                        })
+                      }
+                    />
+                    <textarea
+                      maxLength={45000}
+                      rows={5}
+                      aria-label="Note text"
+                      placeholder="Write a shared note…"
+                      value={draft?.content ?? board.content}
+                      onChange={(e) =>
+                        set({
+                          base: board,
+                          ...(draft || { title: board.title }),
+                          content: e.target.value,
+                        })
+                      }
+                    />
+                    {draft && (
+                      <div className="row wrap">
+                        <button className="primary">Save changes</button>
+                        <button type="button" onClick={() => set(null)}>
+                          Discard
+                        </button>
+                      </div>
+                    )}
+                  </fieldset>
+                </form>
+              )}
+              {alert}
+            </section>
+          )}
           <section className="team-panel">
             <h2>Tasks</h2>
             <Progress board={board} />
@@ -460,7 +486,7 @@ function Detail({
                 })
               }
             >
-              <Trash2 /> Delete shared note
+              <Trash2 /> {board.trip ? "Delete trip" : "Delete shared note"}
             </button>
           )}
         </div>
@@ -502,7 +528,11 @@ export default function Team({
   page,
   search,
   select,
+  guestTrip,
+  clearGuest,
 }: {
+  guestTrip?: TripData;
+  clearGuest?: () => void;
   team: TeamState;
   page: TeamPage;
   search: string;
@@ -511,11 +541,21 @@ export default function Team({
   const { busy, run, alert } = useAction();
   const me = team.me.uid;
   const selected = team.boards.find((b) => b.id === team.selected);
-  const notes = page === "Shared notes" || page === "Shared with me";
+  const trips = page === "Day trips";
+  const notes = trips || page === "Shared notes" || page === "Shared with me";
   const people = page === "Collaborators";
-  const boards = team.boards.filter(
-    (b) => page !== "Shared with me" || b.owner !== me,
+  const boards = team.boards.filter((b) =>
+    trips ? !!b.trip : page !== "Shared with me" || b.owner !== me,
   );
+  if (trips) {
+    const date = today();
+    boards.sort((a, b) => {
+      const x = a.trip!.date,
+        y = b.trip!.date;
+      if (x < date !== y < date) return x < date ? 1 : -1;
+      return x < date ? y.localeCompare(x) : x.localeCompare(y);
+    });
+  }
   const cards = (selected ? [] : boards)
     .map((b) => {
       const tasks = b.tasks.filter(
@@ -534,6 +574,16 @@ export default function Team({
               search,
               b.title,
               b.content,
+              ...(b.trip
+                ? [
+                    b.trip.date,
+                    b.trip.origin,
+                    ...b.trip.stops.map((s) => s.place + " " + s.details),
+                    ...b.trip.meals.map((m) =>
+                      [m.meal, m.menu, m.place, m.diet].join(" "),
+                    ),
+                  ]
+                : []),
               ...b.people.map((p) => p.name + " " + p.email),
               ...b.tasks.map((t) => t.text + " " + t.due),
             )
@@ -549,7 +599,19 @@ export default function Team({
           </button>
           {notes ? (
             <>
-              <p className="team-preview">{b.content || "Empty note"}</p>
+              {b.trip ? (
+                <>
+                  <strong>Day trip · {b.trip.date}</strong>
+                  <p className="team-preview">
+                    {b.trip.stops.map((s) => s.place).join(" → ")}
+                  </p>
+                  <small>
+                    {b.trip.stops.length} stops · {b.trip.meals.length} meals
+                  </small>
+                </>
+              ) : (
+                <p className="team-preview">{b.content || "Empty note"}</p>
+              )}
               <Progress board={b} />
               <div className="row wrap">
                 {b.people.slice(0, 4).map((p) => (
@@ -587,7 +649,27 @@ export default function Team({
     <div className="team">
       {team.error && <p role="alert">{team.error}</p>}
       {alert}
-      {selected ? (
+      {trips && team.selected === "new" ? (
+        <Trip
+          key="new"
+          initial={blankTrip()}
+          guestDraft={guestTrip}
+          close={() => {
+            if (
+              !document.querySelector(".team [data-unsaved=true]") ||
+              confirm("Discard this trip?")
+            ) {
+              clearGuest?.();
+              select("");
+            }
+          }}
+          save={async (trip) => {
+            const id = await team.create(undefined, trip);
+            clearGuest?.();
+            select(id);
+          }}
+        />
+      ) : selected ? (
         <Detail
           key={selected.id}
           team={team}
@@ -599,6 +681,12 @@ export default function Team({
         <>
           <div className="row wrap">
             <h1 className="grow">{page}</h1>
+            {trips && (
+              <button className="primary" onClick={() => select("new")}>
+                <Plus />
+                New trip
+              </button>
+            )}
             {page === "Shared notes" && (
               <button
                 disabled={busy}
@@ -612,6 +700,7 @@ export default function Team({
             )}
           </div>
           {notes &&
+            !trips &&
             team.invites.map((i) => (
               <Invitation key={i.id} invite={i} team={team} />
             ))}
@@ -626,6 +715,7 @@ export default function Team({
                 {search
                   ? "No matches"
                   : {
+                      "Day trips": "No trips planned yet",
                       "My tasks": "No tasks assigned to you yet",
                       "Assigned by me": "No tasks assigned by you yet",
                       "Shared with me": "No notes shared with you yet",
@@ -633,6 +723,12 @@ export default function Team({
                       Collaborators: "No collaborators yet",
                     }[page]}
               </h2>
+              {!search && trips && (
+                <p>
+                  Plan your stops and meals. Only you can see your trip until
+                  you invite someone.
+                </p>
+              )}
               {!search && page === "Shared notes" && (
                 <p>Create a shared note to invite people and assign tasks.</p>
               )}

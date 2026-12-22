@@ -1,15 +1,17 @@
-# Folio collaboration implementation plan
-> **For agentic workers:** Use Superpowers scoped implementation, TDD, independent review and verification.
+# Folio day trip planner implementation plan
+> **For agentic workers:** Superpowers scoped implementation, test first, review and verify.
 
-**Goal** Keep every existing personal record private and add invitation-only shared workspaces for Google users.
-**Architecture** Per-note Firestore memberships, in-app email invitations, version-checked edits, one assignee per task and append-only activity.
-**Tech stack** React, TypeScript, Firebase Auth and Firestore, emulator tests and Pages.
+**Goal** Organize a single day with timed stops, notes, a food plan, a combined budget and reusable team features.
+**Architecture** A validated optional itinerary on a Folio board. Guest preview and text download work without login. Trips start owner-only. No location or routing services.
+**Stack** React, Zod, Firestore, Vitest, Playwright, GitHub Pages.
 
-- [x] Confirm baseline 9aeb382 and existing private rules.
-- [x] Implement and exercise board, invitation, activity, membership and task permissions in emulator.
-- [x] Build realtime data layer, UI, navigation and private note sharing as explicit copy.
-- [x] Test role matrix, conflicts, assignment, alerts and mobile layout. Review and scan.
-- [x] Compare active rules before additive release. Deploy rules and publish CI-verified build.
-- [x] Verify Pages, document evidence and limitations.
+- [x] Inspect baseline 22df861, active plan and current team interfaces.
+- [x] Write tests for local dates, ordering, budget validation and permissions.
+- [x] Integrate guest and signed-in planner, itinerary search, invitations, tasks and deletion.
+- [x] Run regression, two-client and responsive checks and review.
+- [ ] Compare live rules, deploy reviewed changes, verify Pages and checkpoint evidence.
 
-Rollback by reverting the UI deployment. Restrict access to the new paths if needed. Never remove data or change unrelated project services.
+Rollback by reverting UI commits. Keep additive rule compatibility for saved trips. Never clear user data.
+
+## Session request
+Use Firebase Auth browser persistence with an explicit shared-device opt-out and Disconnect. Restore authenticated UID without automatically uploading guest notes. No credentials in Firestore or application-managed storage. Verify restoration, opt-out and sign-out.

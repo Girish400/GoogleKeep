@@ -47,11 +47,15 @@ export const dataSchema = z
 export type Note = z.infer<typeof noteSchema>;
 export type Data = z.infer<typeof dataSchema>;
 export type Props = {
+  guestTrip?: import("./tripModel").TripData;
+  onTripDraft?: (data: import("./tripModel").TripData | null) => void;
   team?: import("./teamModel").TeamState;
   data: Data;
   change: (data: Data) => void;
   status: string;
   connected: boolean;
+  remember?: boolean;
+  toggleRemember?: () => void;
   connect: () => void;
   disconnect: () => void;
   retry: () => void;
