@@ -43,3 +43,9 @@ VERIFIED build, lint, types and six local browser tests. FAILED ambiguous access
 FAILED type check rejected redundant exact option on Testing Library role query. Removed it, retaining distinct accessible names.
 
 VERIFIED 43 unit tests, rules, types, six browser tests, real emulator popup for both paths, guest itinerary and meal saved and restored, disconnect and shared device behavior. Firestore stream warning at reload, Vite chunk warning and terminal color warnings. Isolated 360px built app forwarded the synthetic email hint to Google and recovered after closure. Formatting check flagged the shortened role query, reformatting before release.
+
+VERIFIED clean lint, type check, auth regression, diff and credential scan. Pushed 9e73380 to main. Actions 51090850546 in progress. Next verify same-tab cancellation and email fallback live. Roll back via revert of 9e73380 if needed, leaving Firebase data and rules intact.
+
+FAILED Actions 51090850546 stopped before publish. Local suite passed but CI simulated token loss before React replaced its guest listener. Synchronize with registration of the signed-in listener and retain the cleanup assertion.
+
+VERIFIED local lint, type check and all 42 non-emulator tests after synchronizing the observer test. Collaboration runs separately under Firestore. Retrying deployment.

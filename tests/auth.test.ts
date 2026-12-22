@@ -1,5 +1,5 @@
 import { it, expect, vi } from "vitest";
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import type { Data } from "../src/model";
 const popup = vi.fn();
 const current = { uid: "test-user" };
@@ -60,7 +60,10 @@ it("handles denied consent, accepted sign-in and session loss", async () => {
   expect(popup.mock.calls[1][1].setCustomParameters).toHaveBeenCalledWith({
     login_hint: "test@example.org",
   });
+  // Wait for React to subscribe with the signed-in session before simulating token loss.
+  const guestObserver = tokenChanged;
   await screen.findByTitle("Saved");
+  await waitFor(() => expect(tokenChanged).not.toBe(guestObserver));
   act(() => tokenChanged(null));
   expect(stop).toHaveBeenCalled();
   expect(screen.getByTitle("Authentication required")).toBeTruthy();
