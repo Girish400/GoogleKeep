@@ -20,3 +20,11 @@ Clean install, lint, type checks, build and npm audit passed with zero known vul
 Two isolated Chrome sessions at desktop and phone widths used the local Firestore emulator and simulated verified Google profiles. Verified an owner could invite an editor and assign a dated task. Completion propagated back to the owner. My tasks retained completion on a fresh page load. Revoking access removed the task from the editor's screen.
 
 To repeat with two consenting Google accounts on production, create a disposable shared note, invite an editor via their exact Google email and accept under Shared notes. Assign a task, complete it as editor, reload and check the restored account. Confirm completion on both devices, remove the editor and verify revocation. Remove only that disposable note. This live two-account scenario remains unverified.
+
+## 1.2 day trips and remembered sessions
+
+Local checks passed for 43 Vitest tests with the emulator running, the separate rules suite, six Playwright cases, ESLint, type checking, build and the dependency audit. Selected logic line coverage was 90.37%. The deferred Firestore chunk still triggers a Vite size warning. Two synthetic clients shared and edited a meal, checked concurrent edit rejection and verified revocation.
+
+The local Google identity simulation used the Firebase Auth and Firestore emulators. A guest plan survived sign-in, explicit save, page reload and a full Chrome restart in the same temporary profile. Disconnect and opting out of persistence prevented automatic login. These are emulator results. Real-account restoration on the owner's device remains unverified.
+
+[Folio 1.2 production run](https://github.com/Girish400/GoogleKeep/actions/runs/51088025625) passed. Six production cases passed at 360, 820 and 1440 px, including food, the combined budget and text download. Google chooser and cancellation passed. Offline reload and clearing passed for personal guest drafts.

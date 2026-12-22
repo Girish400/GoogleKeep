@@ -24,3 +24,9 @@ Navigation type error fixed. Two Firebase clients passed trip and meal edits. Ad
 Fixed five-line mobile total and currency display. Production build, lint, types, six Playwright cases and audit passed. First emulator run stopped safely when Auth was unavailable. Added loopback Auth configuration. Test then verified guest-to-cloud itinerary transfer and session restoration but initially checked the opt-out too early. Waiting for SDK persistence completed all four browser checks including Disconnect and shared-device mode. No login secrets stored in Firestore.
 
 Pre-release 1.2 verification passed. 43 Vitest tests with Firestore, separate rules suite, six Playwright cases, Auth browser test, typecheck, lint, build and zero known npm vulnerabilities. Live baseline matched Git 22df861. Next apply compatible optional trip rules then publish Pages. Revert frontend if necessary and preserve existing records.
+
+### Production rules and session restart
+VERIFIED release 7963ca6 pushed. Active rules match the reviewed file, and a synthetic anonymous board read returned HTTP 403. Firebase Auth and Firestore emulators with a temporary Chrome profile restored the signed-in account, itinerary and meal after a full browser restart. Disconnect stayed signed out through restart. Shared-device mode did not retain authentication. Awaiting Actions 51088025625 and live checks.
+
+### 1.2 published
+VERIFIED Actions 51088025625 passed for 7963ca64b06753cee98bf25de94f73f8658a0c69. All six production browser cases passed. Verified itinerary download and meal totals at 360, 820 and 1440 pixels. Live Google chooser, cancellation, offline guest reload and clearing passed. Real user Google restoration remains unobserved.

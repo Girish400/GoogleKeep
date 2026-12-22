@@ -9,9 +9,11 @@
 - [x] Write tests for local dates, ordering, budget validation and permissions.
 - [x] Integrate guest and signed-in planner, itinerary search, invitations, tasks and deletion.
 - [x] Run regression, two-client and responsive checks and review.
-- [ ] Compare live rules, deploy reviewed changes, verify Pages and checkpoint evidence.
+- [x] Compare live rules, deploy reviewed changes, verify Pages and checkpoint evidence.
 
 Rollback by reverting UI commits. Keep additive rule compatibility for saved trips. Never clear user data.
 
 ## Session request
 Use Firebase Auth browser persistence with an explicit shared-device opt-out and Disconnect. Restore authenticated UID without automatically uploading guest notes. No credentials in Firestore or application-managed storage. Verify restoration, opt-out and sign-out.
+
+VERIFIED with local Firebase emulators, a fresh browser profile, a full restart and a separate check of the production Google chooser. Release workflow succeeded.
