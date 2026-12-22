@@ -21,4 +21,4 @@ VERIFIED with local Firebase emulators, a fresh browser profile, a full restart 
 ## Sign-in repair
 - [x] Check deployment, active flow and previous test coverage.
 - [x] Reproduce the popup return path with local Auth, then test one-click start, cancellation, delayed results and retry.
-- [ ] Verify production asset loading, deployment and saved session behavior. Preserve guest drafts and the Firebase security boundary. Roll back via reviewed revert if necessary.
+- [x] Verify production asset loading, deployment and saved session behavior. Preserve guest drafts and the Firebase security boundary. Roll back via reviewed revert if necessary.

@@ -28,3 +28,6 @@ Local checks passed for 43 Vitest tests with the emulator running, the separate 
 The local Google identity simulation used the Firebase Auth and Firestore emulators. A guest plan survived sign-in, explicit save, page reload and a full Chrome restart in the same temporary profile. Disconnect and opting out of persistence prevented automatic login. These are emulator results. Real-account restoration on the owner's device remains unverified.
 
 [Folio 1.2 production run](https://github.com/Girish400/GoogleKeep/actions/runs/51088025625) passed. Six production cases passed at 360, 820 and 1440 px, including food, the combined budget and text download. Google chooser and cancellation passed. Offline reload and clearing passed for personal guest drafts.
+
+## Sign-in recovery
+[Deployment 15487b9](https://github.com/Girish400/GoogleKeep/actions/runs/51091278253) passed. The local Auth emulator now exercises both popup flows without substituting a credential. Verified trip and meal restoration, sign-out and shared-device opt-out. Production Chrome opened Google on one click, disabled duplicate attempts, recovered from cancellation and sent a synthetic login hint to Google from Use email in the same tab. All six live browser tests passed. No actual Google account was selected.
