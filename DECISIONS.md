@@ -9,3 +9,6 @@ Keep personal notes unchanged. Trips are owner-only Folio boards until explicitl
 
 ## Remembered login
 Firebase Authentication owns per-browser Google sessions through IndexedDB, with memory-only mode on shared devices or unavailable storage. The only localStorage sign-in preference is on or off. No reusable login credentials are copied into Firestore. Firestore stores itinerary data and membership under existing owner permissions.
+
+## Google chooser recovery
+Keep ordinary Google sign-in available. Offer an optional email hint to Google via Firebase when the chooser stalls. Folio does not persist the hint separately. Google determines the next prompt. Test both paths using a local Auth emulator popup.

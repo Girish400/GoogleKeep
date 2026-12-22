@@ -12,7 +12,9 @@ vi.mock("firebase/auth", () => ({
   inMemoryPersistence: { type: "NONE" },
   indexedDBLocalPersistence: { type: "LOCAL" },
   setPersistence: store,
-  GoogleAuthProvider: class {},
+  GoogleAuthProvider: class {
+    setCustomParameters = vi.fn();
+  },
   signOut: vi.fn(),
   signInWithPopup: popup,
   onIdTokenChanged: (_: unknown, cb: typeof tokenChanged) => {
@@ -43,8 +45,21 @@ it("handles denied consent, accepted sign-in and session loss", async () => {
     .mockRejectedValueOnce({ code: "auth/user-cancelled" })
     .mockResolvedValueOnce({ user: { uid: "test-user" } });
   login();
+  const busy = screen.getByRole("button", {
+    name: "Signing in…",
+  }) as HTMLButtonElement;
+  expect(busy.disabled).toBe(true);
+  fireEvent.click(busy);
+  expect(popup).toHaveBeenCalledTimes(1);
   await screen.findByTitle("Sign-in failed · retry");
-  login();
+  fireEvent.click(screen.getByRole("button", { name: "Use email" }));
+  fireEvent.change(screen.getByLabelText("Google account email"), {
+    target: { value: "test@example.org" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Continue with Google" }));
+  expect(popup.mock.calls[1][1].setCustomParameters).toHaveBeenCalledWith({
+    login_hint: "test@example.org",
+  });
   await screen.findByTitle("Saved");
   act(() => tokenChanged(null));
   expect(stop).toHaveBeenCalled();

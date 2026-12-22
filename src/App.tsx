@@ -934,6 +934,7 @@ export default function App(p: Props) {
           </div>
           <button
             className="sync"
+            aria-label={"Sync settings · " + p.status}
             onClick={() => open("Settings")}
             title={p.status}
           >
@@ -958,15 +959,38 @@ export default function App(p: Props) {
             </button>
           )}
           {!p.connected && (
-            <button
-              className="connect"
-              aria-label="Sign in with Google"
-              onClick={p.connect}
-            >
-              Sign in<span> with Google</span>
-            </button>
+            <div className="login">
+              <button
+                className="connect"
+                disabled={p.connecting}
+                aria-label={
+                  p.connecting ? "Signing in…" : "Sign in with Google"
+                }
+                onClick={() => p.connect()}
+              >
+                {p.connecting ? (
+                  "Signing in…"
+                ) : (
+                  <>
+                    Sign in<span> with Google</span>
+                  </>
+                )}
+              </button>
+              <button
+                disabled={p.connecting}
+                onClick={() => open("Google account")}
+              >
+                Use email
+              </button>
+            </div>
           )}
         </header>
+        {p.connecting && !p.connected && (
+          <p className="login-help" role="status">
+            Finish signing in with Google. If the account list freezes, close
+            the Google window and choose “Use email”.
+          </p>
+        )}
         <div className="workspace">
           {area === "Day trips" && !p.connected ? (
             <div className="team">
@@ -1142,7 +1166,38 @@ export default function App(p: Props) {
               <h2 className="grow">{panel}</h2>
               {icon("Close", <X />, close)}
             </div>
-            {panel === "Labels" ? (
+            {panel === "Google account" ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const email = String(
+                    new FormData(e.currentTarget).get("email"),
+                  ).trim();
+                  if (email && !p.connecting) {
+                    close();
+                    p.connect(email);
+                  }
+                }}
+              >
+                <p>
+                  Enter your email so Google can skip the account list. You’ll
+                  finish signing in with Google.
+                </p>
+                <label>
+                  Google account email
+                  <input
+                    className="account-email"
+                    type="email"
+                    required
+                    name="email"
+                    autoComplete="email"
+                  />
+                </label>
+                <button className="primary" disabled={p.connecting}>
+                  Continue with Google
+                </button>
+              </form>
+            ) : panel === "Labels" ? (
               <>
                 {labels.map((t) => (
                   <div key={t} className="row">
@@ -1189,11 +1244,22 @@ export default function App(p: Props) {
                 <div className="row wrap">
                   <button
                     className="primary"
-                    onClick={p.connected ? p.disconnect : p.connect}
+                    disabled={p.connecting}
+                    onClick={p.connected ? p.disconnect : () => p.connect()}
                   >
                     {p.connected ? "Disconnect" : "Sign in with Google"}
                   </button>
-                  <button onClick={p.retry}>Retry</button>
+                  {!p.connected && (
+                    <button
+                      disabled={p.connecting}
+                      onClick={() => open("Google account")}
+                    >
+                      Use email
+                    </button>
+                  )}
+                  <button disabled={p.connecting} onClick={p.retry}>
+                    Retry
+                  </button>
                 </div>
                 <label className="row">
                   <input

@@ -577,3 +577,36 @@ progress {
   overflow-y: auto;
   min-height: 0;
 }
+
+.login {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.login button:last-child {
+  font-size: 13px;
+  color: var(--green);
+  text-decoration: underline;
+}
+.login-help {
+  padding: 8px 4%;
+  background: var(--side);
+}
+.account-email {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 6px 0 16px;
+  padding: 10px;
+  font-size: 16px;
+}
+@media (max-width: 820px) {
+  .login {
+    flex-direction: column;
+  }
+  .login button {
+    min-height: 28px;
+    padding: 3px 8px;
+  }
+}

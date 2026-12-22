@@ -30,3 +30,16 @@ VERIFIED release 7963ca6 pushed. Active rules match the reviewed file, and a syn
 
 ### 1.2 published
 VERIFIED Actions 51088025625 passed for 7963ca64b06753cee98bf25de94f73f8658a0c69. All six production browser cases passed. Verified itinerary download and meal totals at 360, 820 and 1440 pixels. Live Google chooser, cancellation, offline guest reload and clearing passed. Real user Google restoration remains unobserved.
+
+### Sign-in repair
+Prior production test checked account chooser and cancellation. Earlier successful emulator test substituted a credential before popup interaction. Full chooser return path needs separate coverage. Superpowers and Ponytail active, RTK for history. Headroom skipped without disposable bulk data.
+
+FAILED new test as expected because Use email is missing. Local popup probe timed out with incomplete emulator auth config. Retest with loopback auth domain.
+
+VERIFIED loopback auth domain enabled emulator popup. Testing real popup handling with synthetic identities, including the email shortcut and pending button lock.
+
+VERIFIED build, lint, types and six local browser tests. FAILED ambiguous accessible button names during login. Give sync settings a distinct accessible name and rerun.
+
+FAILED type check rejected redundant exact option on Testing Library role query. Removed it, retaining distinct accessible names.
+
+VERIFIED 43 unit tests, rules, types, six browser tests, real emulator popup for both paths, guest itinerary and meal saved and restored, disconnect and shared device behavior. Firestore stream warning at reload, Vite chunk warning and terminal color warnings. Isolated 360px built app forwarded the synthetic email hint to Google and recovered after closure. Formatting check flagged the shortened role query, reformatting before release.

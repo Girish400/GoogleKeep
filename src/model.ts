@@ -56,7 +56,8 @@ export type Props = {
   connected: boolean;
   remember?: boolean;
   toggleRemember?: () => void;
-  connect: () => void;
+  connect: (email?: string) => void;
+  connecting?: boolean;
   disconnect: () => void;
   retry: () => void;
   persistent: boolean;

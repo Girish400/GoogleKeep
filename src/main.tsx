@@ -183,14 +183,14 @@ function Root() {
       setTeam(undefined);
     };
   }, [s, s.write]);
-  async function connect(restored?: User) {
+  async function connect(restored?: User, email?: string) {
     if (connecting.current || changing.current) return;
     connecting.current = true;
     setWaiting(true);
     try {
-      const user =
-        restored ??
-        (await signInWithPopup(auth, new GoogleAuthProvider())).user;
+      const provider = new GoogleAuthProvider();
+      if (email) provider.setCustomParameters({ login_hint: email });
+      const user = restored ?? (await signInWithPopup(auth, provider)).user;
       const [{ getFirestore }, { save, watch }] = await Promise.all([
         import("firebase/firestore"),
         import("./store"),
@@ -328,7 +328,8 @@ function Root() {
         change={(d) => s.change(d)}
         status={waiting ? "Signing in…" : s.status}
         connected={!!s.write}
-        connect={() => void connect()}
+        connecting={waiting}
+        connect={(email) => void connect(undefined, email)}
         remember={remember}
         toggleRemember={toggleRemember}
         disconnect={disconnect}

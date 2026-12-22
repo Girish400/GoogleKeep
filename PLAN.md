@@ -17,3 +17,8 @@ Rollback by reverting UI commits. Keep additive rule compatibility for saved tri
 Use Firebase Auth browser persistence with an explicit shared-device opt-out and Disconnect. Restore authenticated UID without automatically uploading guest notes. No credentials in Firestore or application-managed storage. Verify restoration, opt-out and sign-out.
 
 VERIFIED with local Firebase emulators, a fresh browser profile, a full restart and a separate check of the production Google chooser. Release workflow succeeded.
+
+## Sign-in repair
+- [x] Check deployment, active flow and previous test coverage.
+- [x] Reproduce the popup return path with local Auth, then test one-click start, cancellation, delayed results and retry.
+- [ ] Verify production asset loading, deployment and saved session behavior. Preserve guest drafts and the Firebase security boundary. Roll back via reviewed revert if necessary.
