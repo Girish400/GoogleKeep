@@ -8,3 +8,8 @@
 
 ## Sign-in diagnosis
 User reports repeated clicks and a stalled account chooser. Baseline c4a07b3, live application 7963ca6. VERIFIED Use email deployed. Live Chrome reached Google on first click and passed a test email hint on retry after cancellation. UNKNOWN whether Google's chooser responds on the original device.
+
+## Folio AI and data integrity
+In progress from 899fa46. Scope covers sections 1–6. One authorized real account, disposable records only.
+
+Local checks passed. Local Python service on 127.0.0.1 port 8787 without a key by request. Live real-account check still pending because Google blocked the automated Chrome profile.

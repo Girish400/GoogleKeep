@@ -39,6 +39,7 @@ const auth = initializeAuth(app, {
 function Root() {
   const [remember, setRemember] = useState(rememberDevice);
   const [starting, setStarting] = useState(true);
+  const restoredLogin = useRef(false);
   const connecting = useRef(false);
   const changing = useRef(false);
   async function toggleRemember() {
@@ -247,6 +248,7 @@ function Root() {
         s.stop();
         setSession(session);
       }
+      restoredLogin.current = Boolean(restored);
       session.write = (base, next) => save(db, user.uid, base, next);
       session.refresh = () => {
         session.unsubscribe?.();
@@ -328,6 +330,28 @@ function Root() {
         change={(d) => s.change(d)}
         status={waiting ? "Signing in…" : s.status}
         connected={!!s.write}
+        checkDatabase={
+          s.write
+            ? async () => {
+                const uid = auth.currentUser?.uid;
+                if (
+                  !uid ||
+                  s.key !== "folio:user:" + uid ||
+                  s.status !== "Saved"
+                )
+                  throw Error();
+                const [{ getFirestore }, { checkDatabase }] = await Promise.all(
+                  [import("firebase/firestore"), import("./checkDatabase")],
+                );
+                return checkDatabase(
+                  getFirestore(app),
+                  uid,
+                  s.data,
+                  restoredLogin.current,
+                );
+              }
+            : undefined
+        }
         connecting={waiting}
         connect={(email) => void connect(undefined, email)}
         remember={remember}

@@ -25,3 +25,6 @@ Shared notes require a connection. Save title and text with **Save changes**. As
 Open **Day trips**. Signed-in users choose **New trip**. Give the trip a title, date and at least one timed stop. Add travel notes, a starting point, a currency and an optional budget. Choose **Add meal** for each breakfast, lunch, dinner, snack or drink. Include the menu, packing or dining location, dietary notes and estimated cost. Enter each cost only once. Preview or save to order stops and meals by local time. The combined total shows remaining funds or overspending.
 
 Guests can preview and download a plain text itinerary. Sign in before closing the tab to carry a guest trip into the save form. Choose **Save trip** to store it. Saved trips start with only the owner. Invite collaborators under People and assign preparation tasks. Members can see all meal details, including dietary notes. Avoid entering private health information. A trip supports 30 stops and 15 meals.
+
+## Ask Folio
+Use the sidebar for note summaries, semantic queries over selected notes, shopping lists, trip suggestions, costs, tasks, reminders and voice input in compatible browsers. OpenAI generation requires the [local service](DEPLOYMENT.md#local-folio-ai) on the same computer. Regular editing, planning and login work independently.

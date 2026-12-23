@@ -12,3 +12,6 @@ Firebase Authentication owns per-browser Google sessions through IndexedDB, with
 
 ## Google chooser recovery
 Keep ordinary Google sign-in available. Offer an optional email hint to Google via Firebase when the chooser stalls. Folio does not persist the hint separately. Google determines the next prompt. Test both paths using a local Auth emulator popup.
+
+## Local Folio AI
+Run a loopback FastAPI service and use the website as its client. The service receives the request and explicitly chosen context. No Firebase credentials or admin access are needed by the agent. Preserve existing client-side Firestore permission checks and ordinary sessions. Use explicit generation and save actions.

@@ -1,5 +1,7 @@
+import Assistant from "./Assistant";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  Sparkles,
   MapPinned,
   Users,
   UserRoundCheck,
@@ -108,6 +110,13 @@ function icon(name: string, child: ReactNode, run: () => void, active = false) {
     </button>
   );
 }
+function pendingCheck(uid: string) {
+  try {
+    return !!localStorage.getItem("folio:check:" + uid);
+  } catch {
+    return false;
+  }
+}
 function Modal({
   name,
   close,
@@ -200,6 +209,8 @@ function Art() {
 }
 
 export default function App(p: Props) {
+  const [checking, setChecking] = useState(false),
+    [report, setReport] = useState("");
   const [area, setArea] = useState<TeamPage | undefined>(
     p.guestTrip ? "Day trips" : undefined,
   );
@@ -229,7 +240,9 @@ export default function App(p: Props) {
     [list, layout] = useState(false),
     [sort, order] = useState<"updated" | "created">("updated");
   const [drawer, menu] = useState(false),
-    [panel, open] = useState(""),
+    [panel, open] = useState(
+      p.connected && location.hash === "#verify" ? "Settings" : "",
+    ),
     [id, edit] = useState(""),
     [tool, show] = useState("");
   const [theme, setTheme] = useState(() => {
@@ -838,6 +851,17 @@ export default function App(p: Props) {
           Folio
         </div>
         <nav>
+          <button
+            onClick={() => {
+              if (canLeave()) {
+                menu(false);
+                open("Folio AI");
+              }
+            }}
+          >
+            <Sparkles />
+            Ask Folio
+          </button>
           {(Object.keys(pages) as Page[]).map((name) => {
             const Icon = pages[name];
             return (
@@ -1166,7 +1190,17 @@ export default function App(p: Props) {
               <h2 className="grow">{panel}</h2>
               {icon("Close", <X />, close)}
             </div>
-            {panel === "Google account" ? (
+            {panel === "Folio AI" ? (
+              <Assistant
+                app={p}
+                finish={(id) => {
+                  go("Notes");
+                  open("");
+                  edit(id);
+                }}
+                showTrip={(id) => navigate("Day trips", id)}
+              />
+            ) : panel === "Google account" ? (
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -1225,6 +1259,37 @@ export default function App(p: Props) {
                   </p>
                 )}
                 <p role="status">{p.status}</p>
+                {p.team && p.checkDatabase && (
+                  <>
+                    <p>
+                      Check Firestore with one temporary note. Reopen Folio
+                      before the second step. Leave the test note unchanged.
+                    </p>
+                    <button
+                      className="outline"
+                      disabled={checking || p.status !== "Saved"}
+                      onClick={async () => {
+                        setChecking(true);
+                        try {
+                          setReport(await p.checkDatabase!());
+                        } catch {
+                          setReport(
+                            "Verification incomplete. Check your connection and leave any test note unchanged.",
+                          );
+                        } finally {
+                          setChecking(false);
+                        }
+                      }}
+                    >
+                      {checking
+                        ? "Checking…"
+                        : pendingCheck(p.team.me.uid)
+                          ? "Verify and remove test note"
+                          : "Start database check"}
+                    </button>
+                    {report && <p role="status">{report}</p>}
+                  </>
+                )}
                 {p.toggleRemember && (
                   <>
                     <label className="row">

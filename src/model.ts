@@ -55,6 +55,7 @@ export type Props = {
   status: string;
   connected: boolean;
   remember?: boolean;
+  checkDatabase?: () => Promise<string>;
   toggleRemember?: () => void;
   connect: (email?: string) => void;
   connecting?: boolean;

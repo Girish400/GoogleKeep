@@ -1,0 +1,57 @@
+.assistant fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  border: none;
+  padding: 12px 0;
+}
+.assistant small {
+  display: block;
+  color: var(--muted);
+}
+.assistant summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 600;
+}
+.assistant details,
+.assistant textarea,
+.ai-preview {
+  border-radius: 12px;
+  background: var(--side);
+  padding: 14px;
+}
+.assistant textarea {
+  min-height: 112px;
+  max-width: 100%;
+  border: 1px solid var(--line);
+}
+.assistant button:not(.primary) {
+  background: var(--soft);
+  color: var(--green);
+}
+.assistant .primary {
+  margin-left: auto;
+}
+.assistant label {
+  display: block;
+  padding: 4px 0;
+}
+.assistant select {
+  max-width: 100%;
+}
+.ai-selection {
+  max-height: 150px;
+  overflow: auto;
+}
+.assistant .ai-preview {
+  padding: 16px;
+  white-space: pre-wrap;
+}
+.ai-preview a {
+  text-decoration: underline;
+}
+.ai-preview h3 {
+  font-size: 18px;
+  font-weight: 600;
+}

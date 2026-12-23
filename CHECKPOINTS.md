@@ -51,3 +51,23 @@ FAILED Actions 51090850546 stopped before publish. Local suite passed but CI sim
 VERIFIED local lint, type check and all 42 non-emulator tests after synchronizing the observer test. Collaboration runs separately under Firestore. Retrying deployment.
 
 VERIFIED [Actions 51091278253](https://github.com/Girish400/GoogleKeep/actions/runs/51091278253) deployed 15487b9. Six production browser checks passed. Same-tab cancellation, duplicate prevention, Google email hint and return to idle passed live. UNKNOWN actual Google account selection on the affected device. Rollback by reverting 15487b9 then 9e73380 if needed.
+
+Started from clean 899fa46. Superpowers planning, testing and verification, Ponytail scope, RTK history. No disposable public bulk JSON yet for offline Headroom. Windows automation kernel FAILED at startup. Use isolated Chrome with manual Google authentication.
+
+VERIFIED active rules match. Cloud billing disabled, Cloud Run and Secret Manager returned 403. User chose a loopback-only service. Installed openai-agents 0.29.0 in .local/ai. Waiting for Google sign-in in a dedicated QA browser.
+
+VERIFIED SDK runner with simulated response, unauthorized origin rejection, quota and two browser model tests. FAILED first live session detection and restart timed out. No writes attempted. Reopen the isolated profile and monitor only sign-in status.
+
+VERIFIED three local service tests with mocked model transport and two draft conversion tests. Local browser profile reopened signed out. Second manual sign-in pending. React integration underway.
+
+FAILED Windows module resolution for files with matching basename. Renamed the schema helper to aiModel.ts and rerunning.
+
+BLOCKED live Gmail automation. Google rejected the isolated browser as insecure. No attempts to bypass. VERIFIED local trip and meal after browser restart. FAILED database read exposed an imprecise wait matching Unsaved changes. Require exact Saved before checking server state.
+
+VERIFIED 45 tests, Firestore rules, persistent emulator profile, independent REST reads for create, edit, trash and permanent delete. Browser restart restores edited record, trip and meal. Disconnect and session opt-out survive restart. FAILED mobile test used a class on the wrong element. Retest via accessible Menu name.
+
+VERIFIED Settings database check with browser restart under emulation, six existing browser cases previously passed. Both mobile and desktop assistant cases passed. Lint flagged formatting after rename, reformatting. Added test for AI-assigned task and revised trip.
+
+FAILED AI trip edit test and TypeScript. The call passed stored fields where team.edit needs a full TripData. Corrected the call and retained original board version for concurrent edit detection. Eight browser tests passed. Python formatting and import fixes applied.
+
+VERIFIED 45 Vitest, 3 Python, Ruff, lint, types, production build, 8 Playwright, rules, Google emulator popup, full Chrome restarts, shared-device mode, Settings self-check and independent REST reads. Simulated AI meal, trip revision and assignment persisted after browser restart. Build warns about JS chunk sizes. Next publish and check Pages. Rollback by reverting the scoped release and stopping the local server. No Firebase rule changes.

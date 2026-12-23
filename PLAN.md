@@ -22,3 +22,8 @@ VERIFIED with local Firebase emulators, a fresh browser profile, a full restart 
 - [x] Check deployment, active flow and previous test coverage.
 - [x] Reproduce the popup return path with local Auth, then test one-click start, cancellation, delayed results and retry.
 - [x] Verify production asset loading, deployment and saved session behavior. Preserve guest drafts and the Firebase security boundary. Roll back via reviewed revert if necessary.
+
+## Folio AI
+- [ ] Check hosting, secret availability and real login access. Verify live Firestore reads for disposable records, including after restart. Repeat with local emulators for shared-device and negative cases.
+- [x] Test and implement Python Agents SDK service with authentication, structured suggestions, quotas, tools and sign-in isolation. Integrate notes, collaboration, trips, meals, expenses, shopping and voice into the existing React UI.
+- [ ] Review changes and run independent browser, rule and database checks. Deploy available services and verify live. Roll back by reverting scoped commits and disabling only the AI endpoint.
