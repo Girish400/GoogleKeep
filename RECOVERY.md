@@ -8,3 +8,6 @@ Rules have a separate deployment cycle. Compare the active Firestore rules with 
 
 ## Collaboration rollback
 Revert the 1.1 application changes via Git and redeploy Pages if needed. If team access must be suspended, preserve current unrelated rules and deny only the new sharing paths. The pre-sharing baseline is 9aeb382. Never delete shared records to roll back. Retain in-memory edits before refreshing.
+
+## Folio AI
+For 07198ea, stop the local Python server if generation needs to be disabled. Revert the scoped release via a reviewed commit to restore the prior website. No rules migration is required. Keep the original browser profile for interrupted database checks and return to Settings to clean up the test note. Never remove unrelated notes. Start the service again with service/start.ps1 when needed.

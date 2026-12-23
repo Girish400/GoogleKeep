@@ -31,3 +31,9 @@ The local Google identity simulation used the Firebase Auth and Firestore emulat
 
 ## Sign-in recovery
 [Deployment 15487b9](https://github.com/Girish400/GoogleKeep/actions/runs/51091278253) passed. The local Auth emulator now exercises both popup flows without substituting a credential. Verified trip and meal restoration, sign-out and shared-device opt-out. Production Chrome opened Google on one click, disabled duplicate attempts, recovered from cancellation and sent a synthetic login hint to Google from Use email in the same tab. All six live browser tests passed. No actual Google account was selected.
+
+## Folio AI and session verification
+
+[Deployment checks](https://github.com/Girish400/GoogleKeep/actions/runs/51418605072) passed at 07198ea. Python used a real OpenAI Agents SDK runner with mocked model transport. Three Python checks passed including daily limits and blocked origins. No paid model calls, live search or actual microphone transcription were tested. Browser voice input used a synthetic transcript. Verified the no-key response using the running service from the published site. Chrome required local network permission.
+
+45 app tests and the rules suite passed with Firebase emulators. A temporary persistent Chrome profile closed fully and reopened for each persistence check. A second Firestore REST client confirmed creation, updates, trash and deletion in the emulator. The entire edited document matched across restart. Trip, meal and simulated AI task changes persisted. Disconnect and disabling remembered login prevented restoration. The live website passed eight Playwright cases and the Google chooser and retry checks. Automated real Google sign-in was blocked. The production Settings check uses direct Firestore server reads and a separate browser session after reopening.
